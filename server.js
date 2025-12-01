@@ -24,35 +24,33 @@ app.use('/api/*', (req, res) => {
 });
 
 // Serve static files from public folder (for Vercel compatibility)
+// This serves files from public/ at root level (e.g., /css/styles.css, /js/script.js, /media/logo.svg)
 app.use(express.static(path.join(__dirname, 'public')));
-
-// Serve static files from media folder (now in public/media)
-app.use('/media', express.static(path.join(__dirname, 'public/media')));
 
 // Serve uploaded files
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
 // Serve the main HTML file
 app.get('/', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'index.html'));
+  res.sendFile(path.join(__dirname, 'index.html'));
 });
 
 // Serve dashboard
 app.get('/dashboard', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'dashboard.html'));
+  res.sendFile(path.join(__dirname, 'dashboard.html'));
 });
 
 // Serve pricing, terms, privacy pages
 app.get('/pricing', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'pricing.html'));
+  res.sendFile(path.join(__dirname, 'pricing.html'));
 });
 
 app.get('/terms', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'terms.html'));
+  res.sendFile(path.join(__dirname, 'terms.html'));
 });
 
 app.get('/privacy', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'privacy.html'));
+  res.sendFile(path.join(__dirname, 'privacy.html'));
 });
 
 // Catch-all for 404s (after all other routes) - silently ignore common bot paths

@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Momently Photos - Bring Their Memories Back to Life</title>
+    <title>Pricing - Momently Photos</title>
     <link rel="icon" type="image/png" href="/media/smalllogoicon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/styles.css">
 </head>
 <body>
     <!-- Top Banner -->
@@ -27,126 +27,186 @@
                 </div>
             </a>
             <nav class="nav">
-                <a href="#how-it-works" class="nav-link">How it works</a>
+                <a href="index.html#how-it-works" class="nav-link">How it works</a>
                 <a href="pricing.html" class="nav-link">pricing</a>
-                <a href="#help" class="nav-link">help</a>
+                <a href="index.html#help" class="nav-link">help</a>
                 <button class="btn-primary">Try it now!</button>
             </nav>
         </div>
     </header>
 
-    <!-- Hero Section -->
-    <section class="hero">
-        <div class="hero-content">
-            <div class="hero-image">
-                <video src="/media/hero.mp4" autoplay muted loop playsinline class="hero-img"></video>
-            </div>
-            <div class="hero-text">
-                <h2 class="hero-title">Bring Their Memories<br>Back to Life.</h2>
-                <p class="hero-description">Turn old family photos into a short<br>video that feels like a moment from the<br>past coming alive.</p>
-                <div class="hero-cta">
-                    <div class="cta-wrapper">
-                        <button class="btn-upload">
-                            <span>Upload single or multiple images</span>
-                            <img src="/media/upload.svg" alt="Upload icon" class="upload-icon">
-                        </button>
-                        <p class="privacy-text">Your photos stay private — they're deleted<br>after the video is created</p>
+    <!-- Pricing Section -->
+    <section class="pricing-section" id="pricing">
+        <h2 class="section-title">Choose Your Plan</h2>
+        <div class="pricing-container">
+            <!-- Plan 1: 1 Animated Memory -->
+            <div class="pricing-card-wrapper">
+                <p class="pricing-card-subtitle-above">
+                    <img src="/media/info.svg" alt="Info" class="subtitle-info-icon">
+                    <span>Perfect for a quick moment.</span>
+                </p>
+                <div class="pricing-card">
+                    <div class="pricing-title-row">
+                        <h3 class="pricing-plan-title">1 Animated Memory</h3>
+                        <div class="pricing-badge">50% OFF</div>
                     </div>
+                <div class="pricing-price">
+                    <span class="price-current">$1.99</span>
+                    <span class="price-original">$3.99</span>
                 </div>
-                <div class="hero-scroll-indicator">
-                    <p>See more video<br>examples below</p>
-                    <img src="/media/arrowbelow.svg" alt="Arrow" class="arrow-icon">
-                </div>
-                <div class="hero-review-logos">
-                    <img src="/media/googlereviews.png" alt="Google Reviews" class="hero-review-logo hero-review-logo-google">
-                    <img src="/media/trustpilotreviews.png" alt="Trustpilot Reviews" class="hero-review-logo">
+                <p class="pricing-note">One-time purchase. No hidden fees.</p>
+                <button class="pricing-button" data-price-id="price_1SZZGlAmKe4LySE5GTS2pK0y" data-plan="1">Buy Now</button>
+                <ul class="pricing-features">
+                    <li>
+                        <img src="/media/checkmark.svg" alt="Checkmark" class="feature-icon">
+                        <span>Upload 1 photo</span>
+                    </li>
+                    <li>
+                        <img src="/media/checkmark.svg" alt="Checkmark" class="feature-icon">
+                        <span>3–5s lifelike animation</span>
+                    </li>
+                    <li>
+                        <img src="/media/checkmark.svg" alt="Checkmark" class="feature-icon">
+                        <span>HD quality</span>
+                    </li>
+                    <li>
+                        <img src="/media/checkmark.svg" alt="Checkmark" class="feature-icon">
+                        <span>Instant download</span>
+                    </li>
+                    <li>
+                        <img src="/media/checkmark.svg" alt="Checkmark" class="feature-icon">
+                        <span>Fast processing</span>
+                    </li>
+                    <li>
+                        <img src="/media/checkmark.svg" alt="Checkmark" class="feature-icon">
+                        <span>Keep forever</span>
+                    </li>
+                    <li>
+                        <img src="/media/checkmark.svg" alt="Checkmark" class="feature-icon">
+                        <span>$1.99 per video</span>
+                    </li>
+                </ul>
                 </div>
             </div>
-        </div>
-    </section>
 
-    <!-- Examples Section -->
-    <section class="examples-section">
-        <div class="examples-container">
-            <h2 class="section-title">Momently Use Case Examples</h2>
-            <div class="examples-grid">
-                <div class="example-item">
-                    <div class="example-video-wrapper">
-                        <video class="example-video" src="/media/example1.mp4" playsinline>
-                            Your browser does not support the video tag.
-                        </video>
-                        <div class="example-label">Output video</div>
-                        <button class="example-play-pause" data-video="0">
-                            <img src="/media/play.svg" alt="Play" class="play-icon">
-                            <img src="/media/pause.svg" alt="Pause" class="pause-icon" style="display: none;">
-                        </button>
+            <!-- Plan 2: 5 Animated Memories -->
+            <div class="pricing-card-wrapper">
+                <p class="pricing-card-subtitle-above">
+                    <img src="/media/info.svg" alt="Info" class="subtitle-info-icon">
+                    <span>Your best family moments.</span>
+                </p>
+                <div class="pricing-card">
+                    <div class="pricing-title-row">
+                        <h3 class="pricing-plan-title">5 Animated Memories</h3>
+                        <div class="pricing-badge">50% OFF</div>
                     </div>
+                <div class="pricing-price">
+                    <span class="price-current">$7.99</span>
+                    <span class="price-original">$15.99</span>
                 </div>
-                <div class="example-item">
-                    <div class="example-video-wrapper">
-                        <video class="example-video" src="/media/example2.mp4" playsinline>
-                            Your browser does not support the video tag.
-                        </video>
-                        <div class="example-label">Output video</div>
-                        <button class="example-play-pause" data-video="1">
-                            <img src="/media/play.svg" alt="Play" class="play-icon">
-                            <img src="/media/pause.svg" alt="Pause" class="pause-icon" style="display: none;">
-                        </button>
-                    </div>
-                </div>
-                <div class="example-item">
-                    <div class="example-video-wrapper">
-                        <video class="example-video" src="/media/example3.mp4" playsinline>
-                            Your browser does not support the video tag.
-                        </video>
-                        <div class="example-label">Output video</div>
-                        <button class="example-play-pause" data-video="2">
-                            <img src="/media/play.svg" alt="Play" class="play-icon">
-                            <img src="/media/pause.svg" alt="Pause" class="pause-icon" style="display: none;">
-                        </button>
-                    </div>
+                <p class="pricing-note">One-time purchase. No hidden fees.</p>
+                <button class="pricing-button" data-price-id="price_1SZZHHAmKe4LySE5EHneLKqF" data-plan="5">Buy Now</button>
+                <ul class="pricing-features">
+                    <li>
+                        <img src="/media/checkmark.svg" alt="Checkmark" class="feature-icon">
+                        <span>Upload 5 photos</span>
+                    </li>
+                    <li>
+                        <img src="/media/checkmark.svg" alt="Checkmark" class="feature-icon">
+                        <span>3–5s animation for each</span>
+                    </li>
+                    <li>
+                        <img src="/media/checkmark.svg" alt="Checkmark" class="feature-icon">
+                        <span>HD quality</span>
+                    </li>
+                    <li>
+                        <img src="/media/checkmark.svg" alt="Checkmark" class="feature-icon">
+                        <span>Download all clips</span>
+                    </li>
+                    <li>
+                        <img src="/media/checkmark.svg" alt="Checkmark" class="feature-icon">
+                        <span>Fast processing</span>
+                    </li>
+                    <li>
+                        <img src="/media/checkmark.svg" alt="Checkmark" class="feature-icon">
+                        <span>Keep forever</span>
+                    </li>
+                    <li>
+                        <img src="/media/checkmark.svg" alt="Checkmark" class="feature-icon">
+                        <span>$1.60 per video</span>
+                    </li>
+                </ul>
                 </div>
             </div>
-        </div>
-    </section>
 
-    <!-- How It Works Section -->
-    <section class="how-it-works" id="how-it-works">
-        <h2 class="section-title">How Momently works</h2>
-        <div class="how-it-works-content">
-            <div class="steps-container">
-                <div class="step">
-                    <div class="step-content">
-                        <h3 class="step-title">1. Upload images</h3>
-                        <p class="step-description">Just hit the button below to upload your photos, then follow the steps that appear — it's quick and effortless.</p>
+            <!-- Plan 3: 10 Animated Memories -->
+            <div class="pricing-card-wrapper">
+                <p class="pricing-card-subtitle-above">
+                    <img src="/media/info.svg" alt="Info" class="subtitle-info-icon">
+                    <span>Perfect for a surprise to your whole family.</span>
+                </p>
+                <div class="pricing-card pricing-card-featured">
+                    <div class="pricing-badge-featured">MOST POPULAR</div>
+                    <div class="pricing-content-white">
+                        <div class="pricing-title-row">
+                            <h3 class="pricing-plan-title">10 Animated Memories</h3>
+                            <div class="pricing-badge pricing-badge-unlimited">50% OFF</div>
+                        </div>
+                    <div class="pricing-price">
+                        <span class="price-current">$12.99</span>
+                        <span class="price-original">$25.99</span>
                     </div>
-                </div>
-                <div class="step">
-                    <div class="step-content">
-                        <h3 class="step-title">2. Wait for 1-5 minutes</h3>
-                        <p class="step-description">Relax for a moment while Momently works its magic — turning your photos into a high-quality, beautifully animated video in just seconds.</p>
-                    </div>
-                </div>
-                <div class="step">
-                    <div class="step-content">
-                        <h3 class="step-title">3. Gift the experience</h3>
-                        <p class="step-description">It lands beautifully as a gift — a small video that suddenly unlocks all the nostalgia and emotion your family didn't even realize they'd been missing.</p>
-                    </div>
-                </div>
-            </div>
-            <div class="how-it-works-video">
-                <div class="how-it-works-video-wrapper">
-                    <video class="how-it-works-video-element" src="/media/example4.mp4" autoplay muted loop playsinline>
-                        Your browser does not support the video tag.
-                    </video>
-                </div>
-                <div class="how-it-works-cta">
-                    <button class="btn-upload">
-                        <span>Upload single or multiple images</span>
-                        <img src="/media/upload.svg" alt="Upload icon" class="upload-icon">
+                    <p class="pricing-note">One-time purchase. No hidden fees.</p>
+                    <button class="pricing-button pricing-button-featured" data-price-id="price_1SZZHdAmKe4LySE5GIu25s3i" data-plan="10">
+                        <span>Buy Now</span>
                     </button>
+                    <ul class="pricing-features">
+                        <li>
+                            <img src="/media/checkmark.svg" alt="Checkmark" class="feature-icon">
+                            <span>Upload 10 photos</span>
+                        </li>
+                        <li>
+                            <img src="/media/checkmark.svg" alt="Checkmark" class="feature-icon">
+                            <span>3–5s animation for each</span>
+                        </li>
+                        <li>
+                            <img src="/media/checkmark.svg" alt="Checkmark" class="feature-icon">
+                            <span>HD quality</span>
+                        </li>
+                        <li>
+                            <img src="/media/checkmark.svg" alt="Checkmark" class="feature-icon">
+                            <span>Download all clips</span>
+                        </li>
+                        <li>
+                            <img src="/media/checkmark.svg" alt="Checkmark" class="feature-icon">
+                            <span>Fast processing</span>
+                        </li>
+                        <li>
+                            <img src="/media/checkmark.svg" alt="Checkmark" class="feature-icon">
+                            <span>Keep forever</span>
+                        </li>
+                        <li>
+                            <img src="/media/checkmark.svg" alt="Checkmark" class="feature-icon">
+                            <span>$1.29 per video</span>
+                        </li>
+                    </ul>
                 </div>
             </div>
+        </div>
+        </div>
+        <p class="pricing-privacy-bottom">Photos are not stored permanently. Your privacy is our priority.</p>
+
+        <!-- Trust Badges -->
+        <div class="pricing-trust">
+            <div class="trust-item">
+                <img src="/media/guarantee.svg" alt="Guarantee" class="trust-icon">
+                <span>30-Day money back guarantee</span>
+            </div>
+            <div class="trust-item">
+                <img src="/media/secure.svg" alt="Secure" class="trust-icon">
+                <span>Guaranteed safe checkout</span>
+            </div>
+            <img src="/media/payments.png" alt="Payment methods" class="payments-image">
         </div>
     </section>
 
@@ -346,7 +406,9 @@
         </div>
     </footer>
 
-    <script src="/script.js"></script>
+    <script src="https://js.stripe.com/v3/"></script>
+    <script src="/js/stripe-checkout.js"></script>
+    <script src="/js/script.js"></script>
 </body>
 </html>
 

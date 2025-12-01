@@ -45,6 +45,45 @@ p {
     padding: 17px 0;
     font-size: 16px;
     font-weight: 400;
+    position: relative;
+    overflow: hidden;
+}
+
+.top-banner p {
+    position: relative;
+    z-index: 1;
+}
+
+/* Falling Snow */
+.top-banner .snowflake {
+    position: absolute;
+    top: -20px;
+    font-size: 14px;
+    opacity: 0.8;
+    animation: snowfall 10s linear infinite;
+    pointer-events: none;
+}
+
+.top-banner .snowflake:nth-child(1) { left: 5%; animation-delay: 0s; animation-duration: 8s; }
+.top-banner .snowflake:nth-child(2) { left: 15%; animation-delay: 1s; animation-duration: 9s; }
+.top-banner .snowflake:nth-child(3) { left: 25%; animation-delay: 2s; animation-duration: 10s; }
+.top-banner .snowflake:nth-child(4) { left: 35%; animation-delay: 0.5s; animation-duration: 7s; }
+.top-banner .snowflake:nth-child(5) { left: 45%; animation-delay: 1.5s; animation-duration: 11s; }
+.top-banner .snowflake:nth-child(6) { left: 55%; animation-delay: 2.5s; animation-duration: 8s; }
+.top-banner .snowflake:nth-child(7) { left: 65%; animation-delay: 0.8s; animation-duration: 9s; }
+.top-banner .snowflake:nth-child(8) { left: 75%; animation-delay: 1.8s; animation-duration: 10s; }
+.top-banner .snowflake:nth-child(9) { left: 85%; animation-delay: 0.3s; animation-duration: 8.5s; }
+.top-banner .snowflake:nth-child(10) { left: 95%; animation-delay: 2.2s; animation-duration: 9.5s; }
+
+@keyframes snowfall {
+    0% {
+        transform: translateY(0) translateX(0);
+        opacity: 0.8;
+    }
+    100% {
+        transform: translateY(80px) translateX(15px);
+        opacity: 0;
+    }
 }
 
 /* Header */
