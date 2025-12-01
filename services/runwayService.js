@@ -22,22 +22,35 @@ class RunwayService {
 
     /**
      * Convert a photo to a 5-second video using RunwayML API
-     * @param {string} imagePath - Path to the image file
+     * @param {string|Object} imageInput - Path to the image file (string) OR file object with buffer, mimetype, originalname
      * @returns {Promise<string>} - URL of the generated video from RunwayML
      */
-    async photoToVideo(imagePath) {
+    async photoToVideo(imageInput) {
         if (!this.apiKey) {
             throw new Error('RunwayML API key not configured');
         }
 
         try {
-            // Read the image file and convert to base64
-            const imageBuffer = fs.readFileSync(imagePath);
-            const imageBase64 = imageBuffer.toString('base64');
-            const contentType = this.getContentType(imagePath);
-            const imageDataUrl = `data:${contentType};base64,${imageBase64}`;
+            let imageBuffer;
+            let contentType;
+            let imageDataUrl;
+            
+            // Handle both file paths (legacy) and file objects with buffers (new)
+            if (typeof imageInput === 'string') {
+                // Legacy: file path
+                imageBuffer = fs.readFileSync(imageInput);
+                contentType = this.getContentType(imageInput);
+                const imageBase64 = imageBuffer.toString('base64');
+                imageDataUrl = `data:${contentType};base64,${imageBase64}`;
+            } else {
+                // New: file object with buffer, mimetype, originalname
+                imageBuffer = imageInput.buffer;
+                contentType = imageInput.mimetype || this.getContentType(imageInput.originalname);
+                const imageBase64 = imageBuffer.toString('base64');
+                imageDataUrl = `data:${contentType};base64,${imageBase64}`;
+            }
 
-            // Get image dimensions to calculate aspect ratio (pass buffer instead of path)
+            // Get image dimensions to calculate aspect ratio
             const dimensions = sizeOf.imageSize(imageBuffer);
             const imageWidth = dimensions.width;
             const imageHeight = dimensions.height;

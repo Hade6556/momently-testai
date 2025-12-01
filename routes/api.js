@@ -9,32 +9,11 @@ const runwayService = require('../services/runwayService');
 
 const router = express.Router();
 
-// Configure multer for file uploads
-const storage = multer.diskStorage({
-    destination: async (req, file, cb) => {
-        const uploadDir = path.join(__dirname, '../uploads');
-        const outputDir = path.join(__dirname, '../outputs');
-        
-        // Create directories if they don't exist
-        try {
-            await fs.mkdir(uploadDir, { recursive: true });
-            await fs.mkdir(outputDir, { recursive: true });
-        } catch (error) {
-            console.error('Error creating directories:', error);
-        }
-        
-        cb(null, uploadDir);
-    },
-    filename: (req, file, cb) => {
-        const uniqueName = `${uuidv4()}-${file.originalname}`;
-        cb(null, uniqueName);
-    }
-});
-
+// Configure multer for file uploads - use memory storage for Vercel serverless compatibility
 const upload = multer({
-    storage: storage,
+    storage: multer.memoryStorage(), // Store files in memory (works on Vercel)
     limits: {
-        fileSize: 10 * 1024 * 1024 // 10MB limit
+        fileSize: 4 * 1024 * 1024 // 4MB limit (matching frontend validation)
     },
     fileFilter: (req, file, cb) => {
         const allowedTypes = /jpeg|jpg|png|heic/;
@@ -89,27 +68,36 @@ router.post('/upload', (req, res, next) => {
         }
 
         const jobId = uuidv4();
-        const filePaths = req.files.map(file => file.path);
+        
+        // Store file data in memory (buffers and metadata)
+        // Each file object will have: buffer, originalname, mimetype, size
+        const fileData = req.files.map(file => ({
+            buffer: file.buffer,
+            originalname: file.originalname,
+            mimetype: file.mimetype,
+            size: file.size,
+            filename: `${uuidv4()}-${file.originalname}`
+        }));
 
-        // Store job information
+        // Store job information with file buffers
         activeJobs.set(jobId, {
             id: jobId,
             status: 'uploaded',
-            files: filePaths,
+            files: fileData, // Store file objects with buffers instead of paths
             createdAt: new Date()
         });
 
         console.log(`\n✅ [API] Files uploaded successfully`);
         console.log(`   Job ID: ${jobId}`);
         console.log(`   File count: ${req.files.length}`);
-        console.log(`   File paths:`, filePaths);
+        console.log(`   Total file size: ${fileData.reduce((sum, f) => sum + f.size, 0) / 1024} KB`);
         console.log(`   Total active jobs: ${activeJobs.size}`);
 
         res.json({
             jobId: jobId,
             message: 'Files uploaded successfully',
             fileCount: req.files.length,
-            fileNames: req.files.map(file => file.filename)
+            fileNames: fileData.map(file => file.filename)
         });
     } catch (error) {
         console.error('❌ [API] Upload error:', error);
@@ -242,14 +230,20 @@ router.get('/job/:jobId/images', async (req, res) => {
         return res.status(404).json({ error: 'Job has no files', jobId: jobId });
     }
     
-    // Return image URLs (relative paths that will be served by /uploads)
-    const imageUrls = job.files.map(filePath => {
-        // filePath is already the full path, extract just the filename
-        const filename = path.basename(filePath);
-        return `/uploads/${filename}`;
+    // Return image data URLs (base64 encoded for serving from memory)
+    const imageUrls = job.files.map(file => {
+        if (typeof file === 'string') {
+            // Legacy: if it's still a file path (from old format)
+            const filename = path.basename(file);
+            return `/uploads/${filename}`;
+        } else {
+            // New format: file object with buffer
+            const base64 = file.buffer.toString('base64');
+            return `data:${file.mimetype};base64,${base64}`;
+        }
     });
     
-    console.log(`✅ [API] Returning ${imageUrls.length} image URLs for job ${jobId}:`, imageUrls);
+    console.log(`✅ [API] Returning ${imageUrls.length} image URLs for job ${jobId}`);
     res.json({ images: imageUrls });
 });
 
@@ -302,14 +296,17 @@ async function processVideoGeneration(jobId, job) {
         job.videoUrls = [];
         
         for (let i = 0; i < totalFiles; i++) {
-            const imagePath = job.files[i];
+            const file = job.files[i];
+            
+            // Handle both legacy (string path) and new (file object) formats
+            const imageInput = typeof file === 'string' ? file : file;
 
             console.log(`Converting photo ${i + 1}/${totalFiles} to video...`);
             job.progress = 10 + (i / totalFiles) * 80;
 
             try {
-                // photoToVideo returns the RunwayML video URL directly
-                const videoUrl = await runwayService.photoToVideo(imagePath);
+                // photoToVideo accepts either file path (string) or file object (with buffer)
+                const videoUrl = await runwayService.photoToVideo(imageInput);
                 
                 // Store RunwayML video URL
                 if (videoUrl) {
