@@ -23,23 +23,50 @@ app.use('/api/*', (req, res) => {
     });
 });
 
-// Serve static files from media folder
-app.use('/media', express.static(path.join(__dirname, 'media')));
+// Serve static files from public folder (for Vercel compatibility)
+app.use(express.static(path.join(__dirname, 'public')));
+
+// Serve static files from media folder (now in public/media)
+app.use('/media', express.static(path.join(__dirname, 'public/media')));
 
 // Serve uploaded files
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
-// Serve static files (CSS, JS, etc.) - MUST be after API routes
-app.use(express.static(__dirname));
-
 // Serve the main HTML file
 app.get('/', (req, res) => {
-  res.sendFile(path.join(__dirname, 'index.html'));
+  res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
 // Serve dashboard
 app.get('/dashboard', (req, res) => {
-  res.sendFile(path.join(__dirname, 'dashboard.html'));
+  res.sendFile(path.join(__dirname, 'public', 'dashboard.html'));
+});
+
+// Serve pricing, terms, privacy pages
+app.get('/pricing', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'pricing.html'));
+});
+
+app.get('/terms', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'terms.html'));
+});
+
+app.get('/privacy', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'privacy.html'));
+});
+
+// Catch-all for 404s (after all other routes) - silently ignore common bot paths
+app.use((req, res) => {
+  // List of common bot/scanner paths to ignore
+  const botPaths = ['/wordpress', '/wp-admin', '/wp-login', '/phpmyadmin', '/admin', '/.env', '/administrator'];
+  const isBotRequest = botPaths.some(path => req.path.toLowerCase().includes(path.toLowerCase()));
+  
+  // Only log real 404s, not bot requests
+  if (!isBotRequest) {
+    console.log(`404 Not Found: ${req.method} ${req.path}`);
+  }
+  
+  res.status(404).send('Not Found');
 });
 
 // Export app for Vercel serverless
