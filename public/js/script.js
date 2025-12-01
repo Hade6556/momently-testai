@@ -1,3 +1,33 @@
+// Hamburger Menu Toggle
+document.addEventListener('DOMContentLoaded', function() {
+    const mobileMenuToggle = document.querySelector('.mobile-menu-toggle');
+    const nav = document.querySelector('.nav');
+    
+    if (mobileMenuToggle && nav) {
+        mobileMenuToggle.addEventListener('click', function() {
+            this.classList.toggle('active');
+            nav.classList.toggle('active');
+        });
+        
+        // Close menu when clicking on a nav link
+        const navLinks = nav.querySelectorAll('.nav-link, .btn-primary');
+        navLinks.forEach(link => {
+            link.addEventListener('click', function() {
+                mobileMenuToggle.classList.remove('active');
+                nav.classList.remove('active');
+            });
+        });
+        
+        // Close menu when clicking outside
+        document.addEventListener('click', function(event) {
+            if (!nav.contains(event.target) && !mobileMenuToggle.contains(event.target)) {
+                mobileMenuToggle.classList.remove('active');
+                nav.classList.remove('active');
+            }
+        });
+    }
+});
+
 // FAQ Accordion functionality
 document.addEventListener('DOMContentLoaded', function() {
     const faqItems = document.querySelectorAll('.faq-item');
@@ -251,8 +281,8 @@ document.addEventListener('DOMContentLoaded', function() {
                             try {
                                 // Store only the first image's data URL
                                 sessionStorage.setItem('firstImageDataUrl', e.target.result);
-                                // Redirect after image is loaded
-                                window.location.href = '/dashboard';
+                                // Redirect to pricing page after image is loaded
+                                window.location.href = '/pricing';
                             } catch (error) {
                                 // Handle QuotaExceededError
                                 if (error.name === 'QuotaExceededError' || error.code === 22) {

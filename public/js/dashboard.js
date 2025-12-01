@@ -26,67 +26,37 @@ document.addEventListener('DOMContentLoaded', function() {
         return parseInt(remainingCredits, 10);
     }
     
-    // Check for payment success
+    // Check for payment success and get planId from URL
     const urlParams = new URLSearchParams(window.location.search);
+    let planSelected = null;
+    
     if (urlParams.get('payment') === 'success') {
-        // Mark plan as selected and reset credits to new plan's max
-        const planId = sessionStorage.getItem('selectedPlanId') || '1'; // Default to plan 1
-        const oldPlanId = sessionStorage.getItem('planSelected');
-        sessionStorage.setItem('planSelected', planId);
+        // Get planId from URL parameter (set by Stripe redirect)
+        const planId = urlParams.get('planId') || sessionStorage.getItem('selectedPlanId') || '1';
+        planSelected = planId;
         
-        // If this is a new plan purchase, reset credits to the new plan's max
-        // If same plan, we might want to add credits instead, but for now we reset
+        // Initialize credits for the purchased plan
         const maxCredits = PLAN_CREDITS[planId] || 1;
-        
-        // Check if they're upgrading/changing plans or first purchase
-        if (!oldPlanId || oldPlanId !== planId) {
-            // New plan or first purchase - reset credits
-            sessionStorage.setItem('remainingCredits', maxCredits.toString());
-            sessionStorage.setItem('maxCredits', maxCredits.toString());
-        } else {
-            // Same plan - could add credits or reset, for now we reset
-            sessionStorage.setItem('remainingCredits', maxCredits.toString());
-            sessionStorage.setItem('maxCredits', maxCredits.toString());
-        }
+        sessionStorage.setItem('planSelected', planId);
+        sessionStorage.setItem('remainingCredits', maxCredits.toString());
+        sessionStorage.setItem('maxCredits', maxCredits.toString());
         
         // Clean up URL
         window.history.replaceState({}, document.title, window.location.pathname);
+    } else {
+        // Check if user has a plan from previous session
+        planSelected = sessionStorage.getItem('planSelected');
     }
     
-    // Check if user has paid - REQUIRED to access dashboard
-    const planSelected = sessionStorage.getItem('planSelected');
-    const paywallModal = document.getElementById('paywallModal');
-    const dashboardSection = document.querySelector('.dashboard-section');
-    
-    // If no plan selected (user hasn't paid), block dashboard access
+    // If no plan selected (user hasn't paid), redirect to pricing
     if (!planSelected) {
-        // Hide dashboard completely
-        if (dashboardSection) {
-            dashboardSection.style.display = 'none';
-        }
-        
-        // Show paywall modal
-        if (paywallModal) {
-            paywallModal.style.display = 'flex';
-        }
-        
-        // Block all dashboard functionality until payment
-        return; // Exit early - don't initialize dashboard features
+        window.location.href = '/pricing';
+        return; // Exit early
     }
     
     // User has paid - proceed with normal dashboard functionality
     // Initialize credits for the purchased plan
     const remainingCredits = initializeCredits(planSelected);
-    
-    // Hide paywall if it's shown
-    if (paywallModal) {
-        paywallModal.style.display = 'none';
-    }
-    
-    // Show dashboard
-    if (dashboardSection) {
-        dashboardSection.style.display = 'block';
-    }
     
     // Update credits display
     updateCreditsDisplay();
@@ -116,7 +86,7 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         }
         
-        creditsDisplay.textContent = `Remaining: ${remainingCredits} / ${maxCredits} video${maxCredits > 1 ? 's' : ''}`;
+        creditsDisplay.textContent = `${remainingCredits}/${maxCredits}`;
         
         // Update generate button state
         const generateBtn = document.querySelector('.dashboard-generate-btn');
@@ -133,19 +103,6 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
     
-    // Function to show paywall
-    function showPaywall() {
-        if (paywallModal) {
-            paywallModal.style.display = 'flex';
-        }
-    }
-    
-    // Function to hide paywall
-    function hidePaywall() {
-        if (paywallModal) {
-            paywallModal.style.display = 'none';
-        }
-    }
     
     // Plan selection buttons are now handled by stripe-checkout.js
     // They will redirect to Stripe checkout for payment
@@ -396,10 +353,8 @@ document.addEventListener('DOMContentLoaded', function() {
         const remainingCredits = parseInt(sessionStorage.getItem('remainingCredits') || '0', 10);
         if (remainingCredits <= 0) {
             alert('You have no remaining video generations. Please purchase a plan to continue.');
-            // Show paywall
-            if (paywallModal) {
-                paywallModal.style.display = 'flex';
-            }
+            // Redirect to pricing if no credits
+            window.location.href = '/pricing';
             return;
         }
         

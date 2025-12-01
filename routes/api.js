@@ -376,8 +376,8 @@ router.post('/create-checkout-session', async (req, res) => {
                     quantity: 1,
                 },
             ],
-            success_url: `${req.protocol}://${req.get('host')}/dashboard.html?payment=success&session_id={CHECKOUT_SESSION_ID}`,
-            cancel_url: `${req.protocol}://${req.get('host')}${req.body.cancelUrl || '/dashboard.html?payment=cancelled'}`,
+            success_url: `${req.protocol}://${req.get('host')}/dashboard?payment=success&planId=${planId || '1'}&session_id={CHECKOUT_SESSION_ID}`,
+            cancel_url: `${req.protocol}://${req.get('host')}${req.body.cancelUrl || '/dashboard?payment=cancelled'}`,
             metadata: {
                 planId: planId || '',
                 jobId: jobId || '',
