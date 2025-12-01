@@ -228,7 +228,16 @@ document.addEventListener('DOMContentLoaded', function() {
                     body: formData
                 });
                 
-                const data = await response.json();
+                // Check if response is OK and is JSON
+                let data;
+                const contentType = response.headers.get('content-type');
+                if (contentType && contentType.includes('application/json')) {
+                    data = await response.json();
+                } else {
+                    // Server returned HTML (error page) instead of JSON
+                    const text = await response.text();
+                    throw new Error(`Upload failed (${response.status}): Server returned an error page`);
+                }
                 
                 if (response.ok) {
                     // Store jobId for dashboard

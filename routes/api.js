@@ -56,13 +56,35 @@ const activeJobs = new Map();
  * POST /api/upload
  * Upload photos for video generation
  */
-router.post('/upload', upload.array('photos', 10), async (req, res) => {
+// Handle multer errors separately
+const uploadHandler = upload.array('photos', 10);
+
+router.post('/upload', (req, res, next) => {
+    uploadHandler(req, res, (err) => {
+        if (err) {
+            console.error('❌ [API] Multer error:', err);
+            return res.status(400).json({ 
+                error: 'File upload error', 
+                message: err.message 
+            });
+        }
+        next();
+    });
+}, async (req, res) => {
     try {
+        console.log(`\n📤 [API] Upload route hit`);
+        console.log(`   Method: ${req.method}`);
+        console.log(`   URL: ${req.originalUrl}`);
+        console.log(`   Content-Type: ${req.get('content-type')}`);
+        console.log(`   Files:`, req.files ? `${req.files.length} files` : 'no files');
+        
         if (!req.files || req.files.length === 0) {
+            console.error('❌ [API] No files in request');
             return res.status(400).json({ error: 'No files uploaded' });
         }
 
         if (req.files.length > 10) {
+            console.error(`❌ [API] Too many files: ${req.files.length}`);
             return res.status(400).json({ error: 'Maximum 10 photos allowed' });
         }
 
@@ -77,7 +99,7 @@ router.post('/upload', upload.array('photos', 10), async (req, res) => {
             createdAt: new Date()
         });
 
-        console.log(`\n📤 [API] Files uploaded successfully`);
+        console.log(`\n✅ [API] Files uploaded successfully`);
         console.log(`   Job ID: ${jobId}`);
         console.log(`   File count: ${req.files.length}`);
         console.log(`   File paths:`, filePaths);
@@ -90,8 +112,13 @@ router.post('/upload', upload.array('photos', 10), async (req, res) => {
             fileNames: req.files.map(file => file.filename)
         });
     } catch (error) {
-        console.error('Upload error:', error);
-        res.status(500).json({ error: 'Upload failed', message: error.message });
+        console.error('❌ [API] Upload error:', error);
+        console.error('   Error stack:', error.stack);
+        res.status(500).json({ 
+            error: 'Upload failed', 
+            message: error.message,
+            details: process.env.NODE_ENV === 'development' ? error.stack : undefined
+        });
     }
 });
 
