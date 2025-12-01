@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Momently Photos</title>
+    <link rel="icon" type="image/png" href="/media/smalllogoicon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Top Banner -->
+    <div class="top-banner">
+        <p>50% off everything holidays season sale</p>
+    </div>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <a href="index.html" class="logo-section logo-link">
+                <img src="/media/logo.svg" alt="Momently Photos Logo" class="logo-img">
+                <div class="logo-text">
+                    <h1 class="logo-title">MOMENTLY.PHOTOS</h1>
+                    <p class="logo-subtitle">AI-powered family memory videos</p>
+                </div>
+            </a>
+            <nav class="nav">
+                <a href="index.html#how-it-works" class="nav-link">How it works</a>
+                <a href="pricing.html" class="nav-link">pricing</a>
+                <a href="index.html#help" class="nav-link">help</a>
+                <button class="btn-primary">Try it now!</button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Dashboard Section -->
+    <section class="dashboard-section">
+        <div class="dashboard-container">
+            <!-- Left Upload Area -->
+            <div class="dashboard-upload-area dashboard-upload-left">
+                <div class="dashboard-upload-zone" id="uploadZone">
+                    <div class="dashboard-upload-icon">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M12 15V3M12 3L8 7M12 3L16 7M4 13H20M6 17H18C19.1046 17 20 17.8954 20 19V20C20 21.1046 19.1046 22 18 22H6C4.89543 22 4 21.1046 4 20V19C4 17.8954 4.89543 17 6 17Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                    <h3 class="dashboard-upload-zone-title">Press to upload or drag images here</h3>
+                    <p class="dashboard-upload-zone-subtitle">You can upload up to 10 images</p>
+                    <input type="file" id="dashboard-file-input" multiple accept="image/jpeg,image/jpg,image/png,image/heic" style="display: none;">
+                </div>
+                <p class="dashboard-waiting-time">Estimated waiting time 3min</p>
+                
+                <div class="dashboard-image-grid" id="imageGrid" style="display: none;">
+                    <div class="dashboard-image-item">
+                        <div class="dashboard-image-placeholder">
+                            <span class="dashboard-image-number">1</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Configuration Area -->
+            <div class="dashboard-upload-area dashboard-upload-right">
+                <h2 class="dashboard-main-title">Image To Video AI Generator</h2>
+                <p class="dashboard-subtitle">Upload images and generate your video</p>
+
+                <button class="dashboard-generate-btn">
+                    <span>Generate my video</span>
+                    <img src="/media/generate.svg" alt="Generate" class="dashboard-generate-icon">
+                </button>
+
+                <p class="dashboard-privacy-note">Momently.photos does not keep or store images you upload</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <p class="footer-copyright">© 2024 Momently.photos. All rights reserved.</p>
+            <div class="footer-links">
+                <a href="terms.html" class="footer-link">Terms of Service</a>
+                <a href="privacy.html" class="footer-link">Privacy Policy</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Paywall Modal -->
+    <div id="paywallModal" class="paywall-modal" style="display: none;">
+        <div class="paywall-overlay"></div>
+        <div class="paywall-content">
+            <div class="paywall-plans">
+                <!-- Plan 1: 1 Animated Memory -->
+                <div class="pricing-card-wrapper">
+                    <p class="pricing-card-subtitle-above">
+                        <img src="/media/info.svg" alt="Info" class="subtitle-info-icon">
+                        <span>Perfect for a quick moment.</span>
+                    </p>
+                    <div class="pricing-card">
+                        <div class="pricing-title-row">
+                            <h3 class="pricing-plan-title">1 Animated Memory</h3>
+                            <div class="pricing-badge">50% OFF</div>
+                        </div>
+                        <div class="pricing-price">
+                            <span class="price-current">$1.99</span>
+                            <span class="price-original">$3.99</span>
+                        </div>
+                        <p class="pricing-note">One-time purchase. No hidden fees.</p>
+                        <button class="pricing-button" data-plan="1" data-price-id="price_1SZZGlAmKe4LySE5GTS2pK0y">Buy Now</button>
+                        <ul class="pricing-features">
+                            <li>
+                                <img src="/media/checkmark.svg" alt="Checkmark" class="feature-icon">
+                                <span>Upload 1 photo</span>
+                            </li>
+                            <li>
+                                <img src="/media/checkmark.svg" alt="Checkmark" class="feature-icon">
+                                <span>3–5s lifelike animation</span>
+                            </li>
+                            <li>
+                                <img src="/media/checkmark.svg" alt="Checkmark" class="feature-icon">
+                                <span>HD quality</span>
+                            </li>
+                            <li>
+                                <img src="/media/checkmark.svg" alt="Checkmark" class="feature-icon">
+                                <span>Instant download</span>
+                            </li>
+                            <li>
+                                <img src="/media/checkmark.svg" alt="Checkmark" class="feature-icon">
+                                <span>Fast processing</span>
+                            </li>
+                            <li>
+                                <img src="/media/checkmark.svg" alt="Checkmark" class="feature-icon">
+                                <span>Keep forever</span>
+                            </li>
+                            <li>
+                                <img src="/media/checkmark.svg" alt="Checkmark" class="feature-icon">
+                                <span>$1.99 per video</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Plan 2: 5 Animated Memories -->
+                <div class="pricing-card-wrapper">
+                    <p class="pricing-card-subtitle-above">
+                        <img src="/media/info.svg" alt="Info" class="subtitle-info-icon">
+                        <span>Your best family moments.</span>
+                    </p>
+                    <div class="pricing-card">
+                        <div class="pricing-title-row">
+                            <h3 class="pricing-plan-title">5 Animated Memories</h3>
+                            <div class="pricing-badge">50% OFF</div>
+                        </div>
+                        <div class="pricing-price">
+                            <span class="price-current">$7.99</span>
+                            <span class="price-original">$15.99</span>
+                        </div>
+                        <p class="pricing-note">One-time purchase. No hidden fees.</p>
+                        <button class="pricing-button" data-plan="5" data-price-id="price_1SZZHHAmKe4LySE5EHneLKqF">Buy Now</button>
+                        <ul class="pricing-features">
+                            <li>
+                                <img src="/media/checkmark.svg" alt="Checkmark" class="feature-icon">
+                                <span>Upload 5 photos</span>
+                            </li>
+                            <li>
+                                <img src="/media/checkmark.svg" alt="Checkmark" class="feature-icon">
+                                <span>3–5s animation for each</span>
+                            </li>
+                            <li>
+                                <img src="/media/checkmark.svg" alt="Checkmark" class="feature-icon">
+                                <span>HD quality</span>
+                            </li>
+                            <li>
+                                <img src="/media/checkmark.svg" alt="Checkmark" class="feature-icon">
+                                <span>Download all clips</span>
+                            </li>
+                            <li>
+                                <img src="/media/checkmark.svg" alt="Checkmark" class="feature-icon">
+                                <span>Fast processing</span>
+                            </li>
+                            <li>
+                                <img src="/media/checkmark.svg" alt="Checkmark" class="feature-icon">
+                                <span>Keep forever</span>
+                            </li>
+                            <li>
+                                <img src="/media/checkmark.svg" alt="Checkmark" class="feature-icon">
+                                <span>$1.60 per video</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Plan 3: 10 Animated Memories -->
+                <div class="pricing-card-wrapper">
+                    <p class="pricing-card-subtitle-above">
+                        <img src="/media/info.svg" alt="Info" class="subtitle-info-icon">
+                        <span>Perfect for a surprise to your whole family.</span>
+                    </p>
+                    <div class="pricing-card pricing-card-featured">
+                        <div class="pricing-badge-featured">MOST POPULAR</div>
+                        <div class="pricing-content-white">
+                            <div class="pricing-title-row">
+                                <h3 class="pricing-plan-title">10 Animated Memories</h3>
+                                <div class="pricing-badge pricing-badge-unlimited">50% OFF</div>
+                            </div>
+                            <div class="pricing-price">
+                                <span class="price-current">$12.99</span>
+                                <span class="price-original">$25.99</span>
+                            </div>
+                            <p class="pricing-note">One-time purchase. No hidden fees.</p>
+                            <button class="pricing-button pricing-button-featured" data-plan="10" data-price-id="price_1SZZHdAmKe4LySE5GIu25s3i">
+                                <span>Buy Now</span>
+                            </button>
+                            <ul class="pricing-features">
+                                <li>
+                                    <img src="/media/checkmark.svg" alt="Checkmark" class="feature-icon">
+                                    <span>Upload 10 photos</span>
+                                </li>
+                                <li>
+                                    <img src="/media/checkmark.svg" alt="Checkmark" class="feature-icon">
+                                    <span>3–5s animation for each</span>
+                                </li>
+                                <li>
+                                    <img src="/media/checkmark.svg" alt="Checkmark" class="feature-icon">
+                                    <span>HD quality</span>
+                                </li>
+                                <li>
+                                    <img src="/media/checkmark.svg" alt="Checkmark" class="feature-icon">
+                                    <span>Download all clips</span>
+                                </li>
+                                <li>
+                                    <img src="/media/checkmark.svg" alt="Checkmark" class="feature-icon">
+                                    <span>Fast processing</span>
+                                </li>
+                                <li>
+                                    <img src="/media/checkmark.svg" alt="Checkmark" class="feature-icon">
+                                    <span>Keep forever</span>
+                                </li>
+                                <li>
+                                    <img src="/media/checkmark.svg" alt="Checkmark" class="feature-icon">
+                                    <span>$1.29 per video</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://js.stripe.com/v3/"></script>
+    <script src="stripe-checkout.js"></script>
+    <script src="dashboard.js"></script>
+</body>
+</html>
+
