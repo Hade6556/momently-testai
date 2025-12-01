@@ -42,30 +42,36 @@ app.get('/dashboard', (req, res) => {
   res.sendFile(path.join(__dirname, 'dashboard.html'));
 });
 
-// Handle server errors gracefully BEFORE starting
-const server = app.listen(PORT, () => {
-  // Log all API routes for debugging (after server starts)
-  console.log('\n📋 Registered API routes:');
-  console.log('   POST /api/upload');
-  console.log('   POST /api/generate');
-  console.log('   POST /api/create-checkout-session');
-  console.log('   GET  /api/status/:jobId');
-  console.log('   GET  /api/job/:jobId/images');
-  console.log('   GET  /api/download/:jobId');
-  console.log(`\n✅ Server running on http://localhost:${PORT}`);
-  console.log(`📊 Dashboard: http://localhost:${PORT}/dashboard`);
-  console.log(`\n📝 All API requests and errors will be logged here in this console.\n`);
-  console.log(`⚠️  Make sure to keep this terminal window open to see error messages!\n`);
-}).on('error', (error) => {
-  if (error.code === 'EADDRINUSE') {
-    console.error(`\n❌ Error: Port ${PORT} is already in use.`);
-    console.error(`   Another server is already running on port ${PORT}.`);
-    console.error(`   If using nodemon, it should handle restarts automatically.`);
-    console.error(`   If the error persists, stop the server (Ctrl+C) and restart manually.\n`);
-    process.exit(1);
-  } else {
-    console.error('\n❌ Server error:', error);
-    process.exit(1);
-  }
-});
+// Export app for Vercel serverless
+module.exports = app;
+
+// Only start server if not in Vercel environment
+if (process.env.VERCEL !== '1') {
+  // Handle server errors gracefully BEFORE starting
+  const server = app.listen(PORT, () => {
+    // Log all API routes for debugging (after server starts)
+    console.log('\n📋 Registered API routes:');
+    console.log('   POST /api/upload');
+    console.log('   POST /api/generate');
+    console.log('   POST /api/create-checkout-session');
+    console.log('   GET  /api/status/:jobId');
+    console.log('   GET  /api/job/:jobId/images');
+    console.log('   GET  /api/download/:jobId');
+    console.log(`\n✅ Server running on http://localhost:${PORT}`);
+    console.log(`📊 Dashboard: http://localhost:${PORT}/dashboard`);
+    console.log(`\n📝 All API requests and errors will be logged here in this console.\n`);
+    console.log(`⚠️  Make sure to keep this terminal window open to see error messages!\n`);
+  }).on('error', (error) => {
+    if (error.code === 'EADDRINUSE') {
+      console.error(`\n❌ Error: Port ${PORT} is already in use.`);
+      console.error(`   Another server is already running on port ${PORT}.`);
+      console.error(`   If using nodemon, it should handle restarts automatically.`);
+      console.error(`   If the error persists, stop the server (Ctrl+C) and restart manually.\n`);
+      process.exit(1);
+    } else {
+      console.error('\n❌ Server error:', error);
+      process.exit(1);
+    }
+  });
+}
 
