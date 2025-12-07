@@ -4,8 +4,19 @@ const path = require('path');
 const fs = require('fs').promises;
 const { v4: uuidv4 } = require('uuid');
 const axios = require('axios');
-const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
-const runwayService = require('../services/runwayService');
+// Initialize Stripe only if API key is provided
+const stripe = process.env.STRIPE_SECRET_KEY 
+    ? require('stripe')(process.env.STRIPE_SECRET_KEY)
+    : null;
+
+if (!stripe) {
+    console.warn('\n⚠️  WARNING: Stripe is not configured.');
+    console.warn('   STRIPE_SECRET_KEY environment variable is not set.');
+    console.warn('   Payment features will not work until you add it to your .env file.');
+    console.warn('   Get your key from: https://dashboard.stripe.com/apikeys\n');
+}
+
+const runpodService = require('../services/runpodService');
 const userStorage = require('../services/userStorage');
 const emailService = require('../services/emailService');
 
@@ -71,15 +82,27 @@ router.post('/upload', (req, res, next) => {
 
         const jobId = uuidv4();
         
-        // Store file data in memory (buffers and metadata)
-        // Each file object will have: buffer, originalname, mimetype, size
-        const fileData = req.files.map(file => ({
-            buffer: file.buffer,
-            originalname: file.originalname,
-            mimetype: file.mimetype,
-            size: file.size,
-            filename: `${uuidv4()}-${file.originalname}`
-        }));
+        // Convert images to base64 immediately upon upload
+        // Each file object will have: base64, originalname, mimetype, size
+        const fileData = req.files.map((file, index) => {
+            const base64 = file.buffer.toString('base64');
+            const base64Length = base64.length;
+            const originalSizeKB = (file.size / 1024).toFixed(2);
+            
+            console.log(`   📸 File ${index + 1}: ${file.originalname}`);
+            console.log(`      Original size: ${originalSizeKB} KB`);
+            console.log(`      Base64 length: ${base64Length} characters`);
+            console.log(`      Base64 preview: ${base64.substring(0, 50)}...`);
+            
+            return {
+                base64: base64,
+                buffer: file.buffer, // Keep buffer for backward compatibility
+                originalname: file.originalname,
+                mimetype: file.mimetype,
+                size: file.size,
+                filename: `${uuidv4()}-${file.originalname}`
+            };
+        });
 
         // Store job information with file buffers
         activeJobs.set(jobId, {
@@ -179,7 +202,7 @@ router.get('/status/:jobId', (req, res) => {
         jobId: job.id,
         status: job.status,
         progress: job.progress || 0,
-        videoUrl: job.videoUrl || null, // RunwayML video URL for preview and download
+        videoUrl: job.videoUrl || null, // Base64 data URL for preview and download
         error: job.error || null
     });
 });
@@ -243,11 +266,14 @@ router.get('/job/:jobId/images', async (req, res) => {
             const filename = path.basename(file);
             return `/uploads/${filename}`;
         } else {
-            // New format: file object with buffer
-            const base64 = file.buffer.toString('base64');
-            return `data:${file.mimetype};base64,${base64}`;
+            // New format: file object with base64 or buffer
+            const base64 = file.base64 || (file.buffer ? file.buffer.toString('base64') : null);
+            if (base64) {
+                return `data:${file.mimetype};base64,${base64}`;
+            }
+            return null;
         }
-    });
+    }).filter(url => url !== null);
     
     console.log(`✅ [API] Returning ${imageUrls.length} image URLs for job ${jobId}`);
     res.json({ images: imageUrls });
@@ -261,28 +287,26 @@ router.get('/download/:jobId', async (req, res) => {
         return res.status(404).json({ error: 'Job not found' });
     }
 
-    if (job.status !== 'completed' || !job.videoUrl) {
+    if (job.status !== 'completed' || !job.videoBase64) {
         return res.status(400).json({ error: 'Video not ready yet' });
     }
 
     try {
         console.log(`📥 [API] Download request for job ${jobId}`);
-        console.log(`   Video URL: ${job.videoUrl}`);
+        console.log(`   Video base64 length: ${job.videoBase64.length} characters`);
         
-        // Fetch the video from RunwayML
-        const videoResponse = await axios.get(job.videoUrl, {
-            responseType: 'stream',
-            timeout: 300000 // 5 minutes timeout
-        });
+        // Convert base64 to buffer
+        const videoBuffer = Buffer.from(job.videoBase64, 'base64');
         
         // Set download headers
         res.setHeader('Content-Disposition', `attachment; filename="momently-video-${jobId}.mp4"`);
         res.setHeader('Content-Type', 'video/mp4');
+        res.setHeader('Content-Length', videoBuffer.length);
         
-        // Stream the video to the client
-        videoResponse.data.pipe(res);
+        // Send the video buffer
+        res.send(videoBuffer);
         
-        console.log(`✅ [API] Video download started for job ${jobId}`);
+        console.log(`✅ [API] Video download sent for job ${jobId}`);
     } catch (error) {
         console.error(`❌ [API] Error downloading video for job ${jobId}:`, error.message);
         return res.status(500).json({ error: 'Failed to download video', details: error.message });
@@ -297,9 +321,9 @@ async function processVideoGeneration(jobId, job) {
         job.progress = 5;
         console.log(`Starting video generation for job ${jobId}`);
 
-        // Convert each photo to video using RunwayML
+        // Convert each photo to video using RunPod
         const totalFiles = job.files.length;
-        job.videoUrls = [];
+        job.videoBase64s = []; // Store base64 video strings
         
         // Base progress calculation: 5% start, 85% for processing, 10% for finalization
         const startProgress = 5;
@@ -309,8 +333,8 @@ async function processVideoGeneration(jobId, job) {
         for (let i = 0; i < totalFiles; i++) {
             const file = job.files[i];
             
-            // Handle both legacy (string path) and new (file object) formats
-            const imageInput = typeof file === 'string' ? file : file;
+            // Use base64 if available, otherwise use buffer
+            const imageInput = file.base64 || file;
 
             console.log(`Converting photo ${i + 1}/${totalFiles} to video...`);
             
@@ -326,8 +350,8 @@ async function processVideoGeneration(jobId, job) {
             }, 2000); // Update every 2 seconds
 
             try {
-                // photoToVideo accepts either file path (string) or file object (with buffer)
-                const videoUrl = await runwayService.photoToVideo(imageInput);
+                // photoToVideo accepts base64 string or file object with buffer
+                const videoBase64 = await runpodService.photoToVideo(imageInput);
                 
                 // Clear the progress interval
                 clearInterval(progressInterval);
@@ -335,9 +359,9 @@ async function processVideoGeneration(jobId, job) {
                 // Update progress to show this file is done
                 job.progress = fileBaseProgress + (processingRange / totalFiles);
                 
-                // Store RunwayML video URL
-                if (videoUrl) {
-                    job.videoUrls.push(videoUrl);
+                // Store base64 video
+                if (videoBase64) {
+                    job.videoBase64s.push(videoBase64);
                 }
             } catch (error) {
                 clearInterval(progressInterval);
@@ -353,11 +377,14 @@ async function processVideoGeneration(jobId, job) {
         }
 
         // Finalization phase
-        job.progress = 90;
+        job.progress = 95;
         
-        // Use the first video URL for preview and download
-        if (job.videoUrls && job.videoUrls.length > 0) {
-            job.videoUrl = job.videoUrls[0];
+        // Use the first video base64 for preview and download
+        if (job.videoBase64s && job.videoBase64s.length > 0) {
+            // Store base64 video as data URL for easy use
+            const videoBase64 = job.videoBase64s[0];
+            job.videoBase64 = videoBase64;
+            job.videoUrl = `data:video/mp4;base64,${videoBase64}`; // Data URL for preview/download
             
             // Save video to user storage if we have payment session info
             if (job.paymentSessionId) {
@@ -391,7 +418,7 @@ async function processVideoGeneration(jobId, job) {
         }
 
         console.log(`Video generation completed for job ${jobId}`);
-        console.log(`Video URL: ${job.videoUrl}`);
+        console.log(`Video base64 length: ${job.videoBase64 ? job.videoBase64.length : 0} characters`);
 
     } catch (error) {
         console.error('\n❌ VIDEO GENERATION ERROR (catch block):');
@@ -413,6 +440,13 @@ async function processVideoGeneration(jobId, job) {
  */
 router.post('/create-checkout-session', async (req, res) => {
     try {
+        if (!stripe) {
+            return res.status(500).json({ 
+                error: 'Stripe is not configured', 
+                details: 'STRIPE_SECRET_KEY environment variable is not set. Please add it to your .env file.'
+            });
+        }
+        
         const { priceId, planId, jobId } = req.body;
         
         if (!priceId) {
@@ -488,6 +522,13 @@ router.post('/create-checkout-session', async (req, res) => {
  */
 router.post('/verify-payment', async (req, res) => {
     try {
+        if (!stripe) {
+            return res.status(500).json({ 
+                error: 'Stripe is not configured', 
+                details: 'STRIPE_SECRET_KEY environment variable is not set. Please add it to your .env file.'
+            });
+        }
+        
         const { sessionId } = req.body;
         
         if (!sessionId) {

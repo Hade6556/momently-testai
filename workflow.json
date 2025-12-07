@@ -1,0 +1,169 @@
+{
+  "last_node_id": 6,
+  "last_link_id": 5,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "LoadImage",
+      "pos": [0, 0],
+      "size": [315, 314],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "slot_index": 0,
+          "links": [1]
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "slot_index": 1,
+          "links": null
+        }
+      ],
+      "properties": {},
+      "widgets_values": ["input_image.jpg", "image"]
+    },
+    {
+      "id": 2,
+      "type": "WAN_ImageEncode",
+      "pos": [350, 0],
+      "size": [315, 200],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 1
+        }
+      ],
+      "outputs": [
+        {
+          "name": "ENCODED",
+          "type": "WAN_ENCODED",
+          "slot_index": 0,
+          "links": [2]
+        }
+      ],
+      "properties": {},
+      "widgets_values": []
+    },
+    {
+      "id": 3,
+      "type": "WAN_MotionModel",
+      "pos": [700, 0],
+      "size": [315, 400],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "encoded_image",
+          "type": "WAN_ENCODED",
+          "link": 2
+        }
+      ],
+      "outputs": [
+        {
+          "name": "FRAMES",
+          "type": "IMAGE",
+          "slot_index": 0,
+          "links": [3]
+        }
+      ],
+      "properties": {},
+      "widgets_values": [0.35, "photograph", true, true, 5, 12]
+    },
+    {
+      "id": 4,
+      "type": "WAN_Render",
+      "pos": [1050, 0],
+      "size": [315, 300],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "frames",
+          "type": "IMAGE",
+          "link": 3
+        }
+      ],
+      "outputs": [
+        {
+          "name": "RENDERED",
+          "type": "IMAGE",
+          "slot_index": 0,
+          "links": [4]
+        }
+      ],
+      "properties": {},
+      "widgets_values": []
+    },
+    {
+      "id": 5,
+      "type": "VideoCombine",
+      "pos": [1400, 0],
+      "size": [315, 200],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 4
+        }
+      ],
+      "outputs": [
+        {
+          "name": "VIDEO",
+          "type": "VIDEO",
+          "slot_index": 0,
+          "links": [5]
+        }
+      ],
+      "properties": {},
+      "widgets_values": [12, 5]
+    },
+    {
+      "id": 6,
+      "type": "SaveVideo",
+      "pos": [1750, 0],
+      "size": [315, 200],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "link": 5
+        }
+      ],
+      "outputs": [
+        {
+          "name": "VIDEO",
+          "type": "VIDEO",
+          "slot_index": 0,
+          "links": null
+        }
+      ],
+      "properties": {},
+      "widgets_values": ["ComfyUI", "mp4", "h264", ""]
+    }
+  ],
+  "links": [
+    [1, 1, 0, 2, 0, "IMAGE"],
+    [2, 2, 0, 3, 0, "WAN_ENCODED"],
+    [3, 3, 0, 4, 0, "IMAGE"],
+    [4, 4, 0, 5, 0, "IMAGE"],
+    [5, 5, 0, 6, 0, "VIDEO"]
+  ]
+}

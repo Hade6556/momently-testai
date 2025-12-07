@@ -65,60 +65,43 @@ document.addEventListener('DOMContentLoaded', function() {
     let planSelected = null;
     
     if (urlParams.get('payment') === 'success') {
-        // Get planId from URL parameter (set by Stripe redirect)
+        // Get planId from URL parameter (set by plan selection)
         const planId = urlParams.get('planId') || sessionStorage.getItem('selectedPlanId') || '1';
-        const sessionId = urlParams.get('session_id');
         planSelected = planId;
         
-        // Initialize credits for the purchased plan
+        // Initialize credits for the selected plan
         const maxCredits = PLAN_CREDITS[planId] || 1;
         sessionStorage.setItem('planSelected', planId);
         sessionStorage.setItem('remainingCredits', maxCredits.toString());
         sessionStorage.setItem('maxCredits', maxCredits.toString());
         
-        // Store payment info in localStorage for persistence
-        if (sessionId) {
-            const paymentInfo = {
-                planId: planId,
-                sessionId: sessionId,
-                paidAt: new Date().toISOString()
-            };
-            localStorage.setItem('paymentInfo', JSON.stringify(paymentInfo));
-            localStorage.setItem('paymentSessionId', sessionId);
-            
-            // Verify payment and get customer email from Stripe
-            fetch('/api/verify-payment', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ sessionId: sessionId })
-            })
-            .then(res => res.json())
-            .then(data => {
-                if (data.success && data.email) {
-                    // Store customer email for later use (video ready email)
-                    paymentInfo.customerEmail = data.email;
-                    localStorage.setItem('paymentInfo', JSON.stringify(paymentInfo));
-                    console.log('✅ Payment verified, confirmation email sent to:', data.email);
-                } else if (data.success) {
-                    console.log('✅ Payment verified, but no email found in session');
-                }
-            })
-            .catch(error => {
-                console.error('Error verifying payment:', error);
-                // Don't block the user flow if email verification fails
-            });
-        }
+        // Store plan info in localStorage for persistence (without payment verification)
+        const planInfo = {
+            planId: planId,
+            selectedAt: new Date().toISOString()
+        };
         localStorage.setItem('planSelected', planId);
+        localStorage.setItem('planInfo', JSON.stringify(planInfo));
+        
+        console.log(`✅ Plan ${planId} selected with ${maxCredits} credits`);
         
         // Clean up URL
         window.history.replaceState({}, document.title, window.location.pathname);
     } else {
-        // Check localStorage first for persistent data
-        const storedPayment = localStorage.getItem('paymentInfo');
-        if (storedPayment) {
+        // Check localStorage first for persistent plan data
+        const storedPlan = localStorage.getItem('planSelected');
+        const storedPlanInfo = localStorage.getItem('planInfo');
+        
+        if (storedPlan) {
+            planSelected = storedPlan;
+            const maxCredits = PLAN_CREDITS[planSelected] || 1;
+            sessionStorage.setItem('planSelected', planSelected);
+            sessionStorage.setItem('remainingCredits', maxCredits.toString());
+            sessionStorage.setItem('maxCredits', maxCredits.toString());
+        } else if (storedPlanInfo) {
             try {
-                const paymentInfo = JSON.parse(storedPayment);
-                planSelected = paymentInfo.planId || localStorage.getItem('planSelected');
+                const planInfo = JSON.parse(storedPlanInfo);
+                planSelected = planInfo.planId || localStorage.getItem('planSelected');
                 if (planSelected) {
                     const maxCredits = PLAN_CREDITS[planSelected] || 1;
                     sessionStorage.setItem('planSelected', planSelected);
@@ -126,7 +109,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     sessionStorage.setItem('maxCredits', maxCredits.toString());
                 }
             } catch (e) {
-                console.error('Error restoring payment info:', e);
+                console.error('Error restoring plan info:', e);
             }
         }
         
@@ -136,13 +119,13 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
     
-    // If no plan selected (user hasn't paid), redirect to pricing
+    // If no plan selected, redirect to pricing
     if (!planSelected) {
         window.location.href = '/pricing';
         return; // Exit early
     }
     
-    // User has paid - proceed with normal dashboard functionality
+    // User has selected a plan - proceed with normal dashboard functionality
     // Initialize credits for the purchased plan
     const remainingCredits = initializeCredits(planSelected);
     
@@ -561,9 +544,9 @@ document.addEventListener('DOMContentLoaded', function() {
         console.log(`[Dashboard] Starting generation with jobId: ${currentJobId}`);
         
         try {
-            // Get payment info from localStorage if available
+            // Payment info is optional (not required when Stripe is disabled)
             const paymentInfo = JSON.parse(localStorage.getItem('paymentInfo') || '{}');
-            const paymentSessionId = paymentInfo.sessionId || localStorage.getItem('paymentSessionId');
+            const paymentSessionId = paymentInfo.sessionId || localStorage.getItem('paymentSessionId') || null;
             const customerEmail = paymentInfo.customerEmail || null;
             
             // Start video generation (single clips only)
@@ -575,8 +558,8 @@ document.addEventListener('DOMContentLoaded', function() {
                 body: JSON.stringify({
                     jobId: currentJobId,
                     videoType: 'single',
-                    paymentSessionId: paymentSessionId || null,
-                    customerEmail: customerEmail || null
+                    paymentSessionId: paymentSessionId,
+                    customerEmail: customerEmail
                 })
             });
             
@@ -614,7 +597,8 @@ document.addEventListener('DOMContentLoaded', function() {
                 if (data.status === 'completed') {
                     clearInterval(statusInterval);
                     
-                    // Update progress to 100%
+                    // Force progress to 100%
+                    lastProgress = 100;
                     updateProgressBar(100, 'completed');
                     
                     // Save video to history
@@ -637,9 +621,9 @@ document.addEventListener('DOMContentLoaded', function() {
                     // Hide progress bar after a moment
                     setTimeout(() => {
                         hideProgressBar();
-                    }, 1500);
+                    }, 2000);
                     
-                    // Show video preview on the left using RunwayML video URL
+                    // Show video preview on the left using video URL
                     if (data.videoUrl) {
                         showVideoPreview(data.videoUrl, jobId);
                     }
@@ -674,10 +658,15 @@ document.addEventListener('DOMContentLoaded', function() {
                     // Update progress if available
                     let currentProgress = data.progress || 0;
                     
+                    // Cap progress at 95% until completed (to avoid showing 100% before completion)
+                    if (currentProgress > 95) {
+                        currentProgress = 95;
+                    }
+                    
                     // If progress hasn't changed, simulate small increments to show it's working
                     if (currentProgress === lastProgress && currentProgress > 0 && currentProgress < 95) {
                         stuckProgressCount++;
-                        // After 3 polls (6 seconds) with no change, add small increment
+                        // After 3 polls (4.5 seconds) with no change, add small increment
                         if (stuckProgressCount >= 3) {
                             currentProgress = Math.min(lastProgress + 1, 95);
                             stuckProgressCount = 0;
@@ -699,8 +688,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         updateProgressBar(currentProgress, 'processing');
                     }
                     
-                    // Update button text as well
-                    button.querySelector('span').textContent = `Generating... ${Math.round(currentProgress || lastProgress || 2)}%`;
+                    // Don't update button text - progress bar shows the status
                 } else {
                     // Unknown status, show minimal progress with slow increment
                     if (lastProgress < 5) {
