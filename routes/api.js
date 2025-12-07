@@ -441,6 +441,8 @@ async function processVideoGeneration(jobId, job) {
 router.post('/create-checkout-session', async (req, res) => {
     try {
         if (!stripe) {
+            console.error('\n❌ [API] Stripe is not initialized');
+            console.error('   STRIPE_SECRET_KEY environment variable is not set');
             return res.status(500).json({ 
                 error: 'Stripe is not configured', 
                 details: 'STRIPE_SECRET_KEY environment variable is not set. Please add it to your .env file.'
@@ -450,7 +452,8 @@ router.post('/create-checkout-session', async (req, res) => {
         const { priceId, planId, jobId } = req.body;
         
         if (!priceId) {
-            return res.status(400).json({ error: 'Price ID is required' });
+            console.error('\n❌ [API] Missing priceId in request');
+            return res.status(400).json({ error: 'Price ID is required', details: 'No priceId provided in request body' });
         }
         
         // Log Stripe key type for debugging
@@ -486,7 +489,7 @@ router.post('/create-checkout-session', async (req, res) => {
                 },
             ],
             success_url: `${req.protocol}://${req.get('host')}/dashboard?payment=success&planId=${planId || '1'}&session_id={CHECKOUT_SESSION_ID}`,
-            cancel_url: `${req.protocol}://${req.get('host')}${req.body.cancelUrl || '/dashboard?payment=cancelled'}`,
+            cancel_url: `${req.protocol}://${req.get('host')}${req.body.cancelUrl && req.body.cancelUrl.startsWith('/') ? req.body.cancelUrl : (req.body.cancelUrl || '/pricing?payment=cancelled')}`,
             metadata: {
                 planId: planId || '',
                 jobId: jobId || '',
@@ -514,6 +517,17 @@ router.post('/create-checkout-session', async (req, res) => {
             code: error.code
         });
     }
+});
+
+/**
+ * GET /api/config
+ * Get public configuration (Stripe publishable key, etc.)
+ */
+router.get('/config', (req, res) => {
+    const publishableKey = process.env.STRIPE_PUBLISHABLE_KEY || '';
+    res.json({
+        stripePublishableKey: publishableKey
+    });
 });
 
 /**

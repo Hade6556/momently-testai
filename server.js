@@ -79,6 +79,8 @@ if (process.env.VERCEL !== '1') {
     console.log('   POST /api/upload');
     console.log('   POST /api/generate');
     console.log('   POST /api/create-checkout-session');
+    console.log('   POST /api/verify-payment');
+    console.log('   GET  /api/config');
     console.log('   GET  /api/status/:jobId');
     console.log('   GET  /api/job/:jobId/images');
     console.log('   GET  /api/download/:jobId');

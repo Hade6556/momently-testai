@@ -1503,8 +1503,9 @@ p {
 /* Pricing Section */
 .pricing-section {
     padding: 47.5px 18px 95px 18px;
-    max-width: 80%;
+    max-width: 95%;
     margin: 0 auto;
+    width: 100%;
 }
 
 .pricing-section .section-title {
@@ -1553,33 +1554,35 @@ p {
     max-width: 100%;
     margin: 0 auto;
     padding: 0 15px;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     box-sizing: border-box;
 }
 
 .pricing-card-wrapper {
     display: flex;
     flex-direction: column;
-    flex: 1 1 33.333%;
-    min-width: 250px;
-    max-width: 33.333%;
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: none;
     height: 100%;
     box-sizing: border-box;
 }
 
-@media (max-width: 1200px) {
-    .pricing-card-wrapper {
-        flex: 1 1 calc(50% - 15px);
-        max-width: calc(50% - 15px);
-        min-width: 280px;
-    }
-}
-
+/* Mobile: Stack vertically */
 @media (max-width: 768px) {
+    .pricing-container {
+        flex-direction: column;
+        flex-wrap: nowrap;
+        align-items: stretch;
+        padding: 0 10px;
+        gap: 20px;
+    }
+    
     .pricing-card-wrapper {
         flex: 1 1 100%;
         max-width: 100%;
         min-width: 100%;
+        width: 100%;
     }
 }
 
@@ -3065,22 +3068,7 @@ body.has-paywall .dashboard-section {
     box-sizing: border-box;
 }
 
-/* Fix for pricing cards on mobile */
-@media (max-width: 768px) {
-    .pricing-container {
-        flex-direction: column;
-        align-items: stretch;
-        padding: 0 10px;
-    }
-    
-    .pricing-card-wrapper,
-    .pricing-card-featured {
-        width: 100%;
-        max-width: 100%;
-        margin: 0 auto 20px;
-        min-width: 100%;
-    }
-}
+/* Mobile pricing cards styling is handled in main .pricing-container media query above */
 
 /* Fix header padding on mobile */
 @media (max-width: 768px) {

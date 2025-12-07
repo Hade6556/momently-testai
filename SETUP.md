@@ -13,17 +13,35 @@
    - Windows: Download from https://ffmpeg.org/download.html
 
 3. **Configure Environment**
-   - Copy `.env.example` to `.env` (if it exists) or create `.env`
+   - Create a `.env` file in the root directory
    - Add your API keys:
      ```
-     RUNWAY_API_KEY=your_api_key_here
-     STRIPE_SECRET_KEY=sk_live_your_secret_key_here
+     # Stripe Payment Configuration
+     # Get your keys from: https://dashboard.stripe.com/apikeys
+     STRIPE_SECRET_KEY=sk_test_your_secret_key_here
+     STRIPE_PUBLISHABLE_KEY=pk_test_your_publishable_key_here
+     
+     # RunPod API Configuration (for video generation)
+     RUNPOD_API_KEY=your_runpod_api_key_here
+     RUNPOD_SERVERLESS_API_ID=your_serverless_api_id_here
+     RUNPOD_WORKFLOW_NAME=image_to_video
+     
+     # Email Configuration (optional, for payment confirmations)
+     EMAIL_HOST=smtp.gmail.com
+     EMAIL_PORT=587
+     EMAIL_USER=your_email@gmail.com
+     EMAIL_PASS=your_app_password_here
+     
+     # Server Configuration
+     PORT=3000
+     NODE_ENV=development
      ```
    
    **Important for Stripe:** 
-   - Get your Stripe Secret Key from: https://dashboard.stripe.com/apikeys
-   - Use your **Secret key** (starts with `sk_live_`) for the backend
-   - The publishable key is already in `stripe-checkout.js` (starts with `pk_live_`)
+   - Get both keys from: https://dashboard.stripe.com/apikeys
+   - Use **Secret key** (starts with `sk_test_` or `sk_live_`) for `STRIPE_SECRET_KEY`
+   - Use **Publishable key** (starts with `pk_test_` or `pk_live_`) for `STRIPE_PUBLISHABLE_KEY`
+   - Use test keys for development, live keys for production
 
 4. **Create Directories**
    ```bash

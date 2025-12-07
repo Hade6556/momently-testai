@@ -65,9 +65,51 @@ document.addEventListener('DOMContentLoaded', function() {
     let planSelected = null;
     
     if (urlParams.get('payment') === 'success') {
-        // Get planId from URL parameter (set by plan selection)
+        // Get planId and session_id from URL parameters
         const planId = urlParams.get('planId') || sessionStorage.getItem('selectedPlanId') || '1';
+        const sessionId = urlParams.get('session_id');
+        
         planSelected = planId;
+        
+        // Verify payment with Stripe if session_id is present
+        if (sessionId) {
+            try {
+                console.log(`💳 Verifying payment session: ${sessionId}`);
+                
+                const verifyResponse = await fetch('/api/verify-payment', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ sessionId: sessionId })
+                });
+                
+                const verifyData = await verifyResponse.json();
+                
+                if (verifyResponse.ok && verifyData.success) {
+                    console.log(`✅ Payment verified for plan ${planId}`);
+                    
+                    // Store payment info in localStorage
+                    const paymentInfo = {
+                        sessionId: sessionId,
+                        customerEmail: verifyData.email || null,
+                        verifiedAt: new Date().toISOString()
+                    };
+                    localStorage.setItem('paymentInfo', JSON.stringify(paymentInfo));
+                    localStorage.setItem('paymentSessionId', sessionId);
+                    
+                    if (verifyData.email) {
+                        localStorage.setItem('customerEmail', verifyData.email);
+                    }
+                } else {
+                    console.warn(`⚠️ Payment verification failed:`, verifyData.error || verifyData.message);
+                    // Continue anyway - payment might still be valid but verification failed
+                }
+            } catch (error) {
+                console.error('Error verifying payment:', error);
+                // Continue anyway - don't block user if verification fails
+            }
+        }
         
         // Initialize credits for the selected plan
         const maxCredits = PLAN_CREDITS[planId] || 1;
@@ -75,10 +117,11 @@ document.addEventListener('DOMContentLoaded', function() {
         sessionStorage.setItem('remainingCredits', maxCredits.toString());
         sessionStorage.setItem('maxCredits', maxCredits.toString());
         
-        // Store plan info in localStorage for persistence (without payment verification)
+        // Store plan info in localStorage for persistence
         const planInfo = {
             planId: planId,
-            selectedAt: new Date().toISOString()
+            selectedAt: new Date().toISOString(),
+            sessionId: sessionId || null
         };
         localStorage.setItem('planSelected', planId);
         localStorage.setItem('planInfo', JSON.stringify(planInfo));
