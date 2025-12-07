@@ -7,6 +7,40 @@ document.addEventListener('DOMContentLoaded', function() {
         '10': 10 // 10 Animated Memories plan = 10 generations
     };
     
+    // Persistent storage functions
+    function getUserId() {
+        let userId = localStorage.getItem('userId');
+        if (!userId) {
+            userId = 'user_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+            localStorage.setItem('userId', userId);
+        }
+        return userId;
+    }
+    
+    function saveVideoToHistory(videoData) {
+        try {
+            let videos = JSON.parse(localStorage.getItem('userVideos') || '[]');
+            videos.unshift({
+                ...videoData,
+                savedAt: new Date().toISOString()
+            });
+            // Keep only last 50 videos
+            videos = videos.slice(0, 50);
+            localStorage.setItem('userVideos', JSON.stringify(videos));
+        } catch (error) {
+            console.error('Error saving video to history:', error);
+        }
+    }
+    
+    function loadVideoHistory() {
+        try {
+            return JSON.parse(localStorage.getItem('userVideos') || '[]');
+        } catch (error) {
+            console.error('Error loading video history:', error);
+            return [];
+        }
+    }
+    
     // Initialize or get remaining credits
     function initializeCredits(planId) {
         if (!planId || !PLAN_CREDITS[planId]) {
@@ -33,6 +67,7 @@ document.addEventListener('DOMContentLoaded', function() {
     if (urlParams.get('payment') === 'success') {
         // Get planId from URL parameter (set by Stripe redirect)
         const planId = urlParams.get('planId') || sessionStorage.getItem('selectedPlanId') || '1';
+        const sessionId = urlParams.get('session_id');
         planSelected = planId;
         
         // Initialize credits for the purchased plan
@@ -41,11 +76,64 @@ document.addEventListener('DOMContentLoaded', function() {
         sessionStorage.setItem('remainingCredits', maxCredits.toString());
         sessionStorage.setItem('maxCredits', maxCredits.toString());
         
+        // Store payment info in localStorage for persistence
+        if (sessionId) {
+            const paymentInfo = {
+                planId: planId,
+                sessionId: sessionId,
+                paidAt: new Date().toISOString()
+            };
+            localStorage.setItem('paymentInfo', JSON.stringify(paymentInfo));
+            localStorage.setItem('paymentSessionId', sessionId);
+            
+            // Verify payment and get customer email from Stripe
+            fetch('/api/verify-payment', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ sessionId: sessionId })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success && data.email) {
+                    // Store customer email for later use (video ready email)
+                    paymentInfo.customerEmail = data.email;
+                    localStorage.setItem('paymentInfo', JSON.stringify(paymentInfo));
+                    console.log('✅ Payment verified, confirmation email sent to:', data.email);
+                } else if (data.success) {
+                    console.log('✅ Payment verified, but no email found in session');
+                }
+            })
+            .catch(error => {
+                console.error('Error verifying payment:', error);
+                // Don't block the user flow if email verification fails
+            });
+        }
+        localStorage.setItem('planSelected', planId);
+        
         // Clean up URL
         window.history.replaceState({}, document.title, window.location.pathname);
     } else {
-        // Check if user has a plan from previous session
-        planSelected = sessionStorage.getItem('planSelected');
+        // Check localStorage first for persistent data
+        const storedPayment = localStorage.getItem('paymentInfo');
+        if (storedPayment) {
+            try {
+                const paymentInfo = JSON.parse(storedPayment);
+                planSelected = paymentInfo.planId || localStorage.getItem('planSelected');
+                if (planSelected) {
+                    const maxCredits = PLAN_CREDITS[planSelected] || 1;
+                    sessionStorage.setItem('planSelected', planSelected);
+                    sessionStorage.setItem('remainingCredits', maxCredits.toString());
+                    sessionStorage.setItem('maxCredits', maxCredits.toString());
+                }
+            } catch (e) {
+                console.error('Error restoring payment info:', e);
+            }
+        }
+        
+        // Fallback to sessionStorage
+        if (!planSelected) {
+            planSelected = sessionStorage.getItem('planSelected');
+        }
     }
     
     // If no plan selected (user hasn't paid), redirect to pricing
@@ -362,6 +450,88 @@ document.addEventListener('DOMContentLoaded', function() {
         startVideoGeneration();
     });
     
+    // Function to create and show progress bar
+    function showProgressBar() {
+        // Remove existing progress bar if any
+        const existingProgress = document.getElementById('generation-progress-container');
+        if (existingProgress) {
+            existingProgress.remove();
+        }
+        
+        const rightArea = document.querySelector('.dashboard-upload-right');
+        const generateBtn = document.querySelector('.dashboard-generate-btn');
+        
+        // Create progress container
+        const progressContainer = document.createElement('div');
+        progressContainer.id = 'generation-progress-container';
+        progressContainer.style.cssText = 'margin-top: 20px; width: 100%;';
+        
+        // Create progress bar wrapper
+        const progressWrapper = document.createElement('div');
+        progressWrapper.style.cssText = 'width: 100%; background: #f0f0f0; border-radius: 12px; overflow: hidden; height: 12px; margin-bottom: 12px; box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);';
+        
+        // Create progress bar fill
+        const progressBar = document.createElement('div');
+        progressBar.id = 'generation-progress-bar';
+        progressBar.style.cssText = 'height: 100%; background: linear-gradient(90deg, #007bff, #0056b3); width: 0%; transition: width 0.5s ease; border-radius: 12px; box-shadow: 0 2px 4px rgba(0,123,255,0.3);';
+        
+        // Create progress text
+        const progressText = document.createElement('div');
+        progressText.id = 'generation-progress-text';
+        progressText.style.cssText = 'text-align: center; color: #333; font-size: 15px; margin-top: 10px; font-weight: 500;';
+        progressText.textContent = 'Starting generation...';
+        
+        progressWrapper.appendChild(progressBar);
+        progressContainer.appendChild(progressWrapper);
+        progressContainer.appendChild(progressText);
+        
+        // Insert after generate button
+        generateBtn.parentNode.insertBefore(progressContainer, generateBtn.nextSibling);
+        
+        return { progressBar, progressText };
+    }
+    
+    // Function to update progress bar
+    function updateProgressBar(progress, status) {
+        const progressBar = document.getElementById('generation-progress-bar');
+        const progressText = document.getElementById('generation-progress-text');
+        
+        if (!progressBar || !progressText) return;
+        
+        const percentage = Math.max(0, Math.min(100, progress || 0));
+        progressBar.style.width = `${percentage}%`;
+        
+        if (status === 'processing') {
+            if (percentage === 0) {
+                progressText.textContent = 'Initializing...';
+            } else if (percentage < 20) {
+                progressText.textContent = `Processing images... ${Math.round(percentage)}%`;
+            } else if (percentage < 50) {
+                progressText.textContent = `Converting to video... ${Math.round(percentage)}%`;
+            } else if (percentage < 80) {
+                progressText.textContent = `Generating animation... ${Math.round(percentage)}%`;
+            } else if (percentage < 100) {
+                progressText.textContent = `Finalizing video... ${Math.round(percentage)}%`;
+            } else {
+                progressText.textContent = 'Almost done...';
+            }
+        } else if (status === 'completed') {
+            progressBar.style.width = '100%';
+            progressText.textContent = 'Video ready!';
+        } else if (status === 'failed') {
+            progressBar.style.background = '#dc3545';
+            progressText.textContent = 'Generation failed';
+        }
+    }
+    
+    // Function to hide progress bar
+    function hideProgressBar() {
+        const progressContainer = document.getElementById('generation-progress-container');
+        if (progressContainer) {
+            progressContainer.remove();
+        }
+    }
+    
     // Function to start video generation
     async function startVideoGeneration() {
         // Verify the jobId exists on the server
@@ -384,9 +554,18 @@ document.addEventListener('DOMContentLoaded', function() {
         const originalText = generateBtn.querySelector('span').textContent;
         generateBtn.querySelector('span').textContent = 'Generating...';
         
+        // Show progress bar immediately
+        showProgressBar();
+        updateProgressBar(0, 'processing');
+        
         console.log(`[Dashboard] Starting generation with jobId: ${currentJobId}`);
         
         try {
+            // Get payment info from localStorage if available
+            const paymentInfo = JSON.parse(localStorage.getItem('paymentInfo') || '{}');
+            const paymentSessionId = paymentInfo.sessionId || localStorage.getItem('paymentSessionId');
+            const customerEmail = paymentInfo.customerEmail || null;
+            
             // Start video generation (single clips only)
             const response = await fetch('/api/generate', {
                 method: 'POST',
@@ -395,27 +574,38 @@ document.addEventListener('DOMContentLoaded', function() {
                 },
                 body: JSON.stringify({
                     jobId: currentJobId,
-                    videoType: 'single'
+                    videoType: 'single',
+                    paymentSessionId: paymentSessionId || null,
+                    customerEmail: customerEmail || null
                 })
             });
             
             const data = await response.json();
             
             if (response.ok) {
-                showNotification('Video generation started!', 'success');
+                // Start with immediate visible progress
+                updateProgressBar(3, 'processing');
+                setTimeout(() => updateProgressBar(8, 'processing'), 800);
+                setTimeout(() => updateProgressBar(12, 'processing'), 1500);
                 pollJobStatus(currentJobId, generateBtn, originalText);
             } else {
                 throw new Error(data.error || 'Generation failed');
             }
         } catch (error) {
             console.error('Generation error:', error);
-            alert('Failed to start generation: ' + error.message);
-            generateBtn.disabled = false;
-            generateBtn.querySelector('span').textContent = originalText;
+            updateProgressBar(0, 'failed');
+            setTimeout(() => {
+                hideProgressBar();
+                alert('Failed to start generation: ' + error.message);
+                generateBtn.disabled = false;
+                generateBtn.querySelector('span').textContent = originalText;
+            }, 2000);
         }
     }
     
     async function pollJobStatus(jobId, button, originalText) {
+        let lastProgress = 0;
+        let stuckProgressCount = 0;
         const statusInterval = setInterval(async () => {
             try {
                 const response = await fetch(`/api/status/${jobId}`);
@@ -424,6 +614,18 @@ document.addEventListener('DOMContentLoaded', function() {
                 if (data.status === 'completed') {
                     clearInterval(statusInterval);
                     
+                    // Update progress to 100%
+                    updateProgressBar(100, 'completed');
+                    
+                    // Save video to history
+                    if (data.videoUrl) {
+                        saveVideoToHistory({
+                            jobId: jobId,
+                            videoUrl: data.videoUrl,
+                            createdAt: new Date().toISOString()
+                        });
+                    }
+                    
                     // Decrement credits after successful generation
                     const remainingCredits = parseInt(sessionStorage.getItem('remainingCredits') || '0', 10);
                     const newCredits = Math.max(0, remainingCredits - 1);
@@ -431,6 +633,11 @@ document.addEventListener('DOMContentLoaded', function() {
                     
                     // Update credits display
                     updateCreditsDisplay();
+                    
+                    // Hide progress bar after a moment
+                    setTimeout(() => {
+                        hideProgressBar();
+                    }, 1500);
                     
                     // Show video preview on the left using RunwayML video URL
                     if (data.videoUrl) {
@@ -450,22 +657,72 @@ document.addEventListener('DOMContentLoaded', function() {
                         document.body.removeChild(link);
                     };
                     
+                    // Refresh My Videos section
+                    showMyVideosSection();
+                    
                     showNotification(`Video generation completed! ${newCredits > 0 ? `${newCredits} generation${newCredits > 1 ? 's' : ''} remaining.` : 'No credits remaining.'}`, 'success');
                 } else if (data.status === 'failed') {
                     clearInterval(statusInterval);
-                    button.disabled = false;
-                    button.querySelector('span').textContent = originalText;
-                    showNotification('Video generation failed: ' + (data.error || 'Unknown error'), 'error');
-                } else if (data.progress) {
-                    button.querySelector('span').textContent = `Generating... ${Math.round(data.progress)}%`;
+                    updateProgressBar(lastProgress, 'failed');
+                    setTimeout(() => {
+                        hideProgressBar();
+                        button.disabled = false;
+                        button.querySelector('span').textContent = originalText;
+                        showNotification('Video generation failed: ' + (data.error || 'Unknown error'), 'error');
+                    }, 2000);
+                } else if (data.status === 'processing' || data.status === 'uploaded') {
+                    // Update progress if available
+                    let currentProgress = data.progress || 0;
+                    
+                    // If progress hasn't changed, simulate small increments to show it's working
+                    if (currentProgress === lastProgress && currentProgress > 0 && currentProgress < 95) {
+                        stuckProgressCount++;
+                        // After 3 polls (6 seconds) with no change, add small increment
+                        if (stuckProgressCount >= 3) {
+                            currentProgress = Math.min(lastProgress + 1, 95);
+                            stuckProgressCount = 0;
+                        }
+                    } else {
+                        stuckProgressCount = 0;
+                    }
+                    
+                    // Smooth progress updates - ensure it doesn't go backwards
+                    if (currentProgress > lastProgress) {
+                        lastProgress = currentProgress;
+                        updateProgressBar(currentProgress, 'processing');
+                    } else if (currentProgress === 0 && lastProgress === 0) {
+                        // If still at 0, show a small increment to indicate it's working
+                        lastProgress = 2;
+                        updateProgressBar(2, 'processing');
+                    } else if (currentProgress === lastProgress && currentProgress > 0) {
+                        // Progress is stuck but we're still processing - keep showing current progress
+                        updateProgressBar(currentProgress, 'processing');
+                    }
+                    
+                    // Update button text as well
+                    button.querySelector('span').textContent = `Generating... ${Math.round(currentProgress || lastProgress || 2)}%`;
+                } else {
+                    // Unknown status, show minimal progress with slow increment
+                    if (lastProgress < 5) {
+                        lastProgress = 5;
+                        updateProgressBar(5, 'processing');
+                    } else if (lastProgress < 20) {
+                        // Slowly increment to show something is happening
+                        lastProgress = Math.min(lastProgress + 0.5, 20);
+                        updateProgressBar(lastProgress, 'processing');
+                    }
                 }
             } catch (error) {
                 console.error('Status polling error:', error);
                 clearInterval(statusInterval);
-                button.disabled = false;
-                button.querySelector('span').textContent = originalText;
+                updateProgressBar(lastProgress, 'failed');
+                setTimeout(() => {
+                    hideProgressBar();
+                    button.disabled = false;
+                    button.querySelector('span').textContent = originalText;
+                }, 2000);
             }
-        }, 3000); // Poll every 3 seconds
+        }, 1500); // Poll every 1.5 seconds for more frequent updates
     }
     
     // Show video preview on the left side
@@ -478,22 +735,21 @@ document.addEventListener('DOMContentLoaded', function() {
         const videoContainer = document.createElement('div');
         videoContainer.className = 'dashboard-video-preview';
         videoContainer.innerHTML = `
-            <video class="dashboard-video-element" controls>
-                <source src="${videoUrl}" type="video/mp4">
-                Your browser does not support the video tag.
-            </video>
-            <div class="dashboard-video-buttons">
-                <a href="/api/download/${jobId}" class="dashboard-download-btn" download="momently-video-${jobId}.mp4">
-                    <span>Download Video</span>
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <div class="video-preview-wrapper">
+                <video class="dashboard-video-element" controls autoplay muted>
+                    <source src="${videoUrl}" type="video/mp4">
+                    Your browser does not support the video tag.
+                </video>
+            </div>
+            <div class="dashboard-video-actions">
+                <button class="dashboard-download-btn-large" id="downloadBtn">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
                         <path d="M21 15V19C21 19.5304 20.7893 20.0391 20.4142 20.4142C20.0391 20.7893 19.5304 21 19 21H5C4.46957 21 3.96086 20.7893 3.58579 20.4142C3.21071 20.0391 3 19.5304 3 19V15M7 10L12 15M12 15L17 10M12 15V3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                     </svg>
-                </a>
+                    <span>Download Your Video</span>
+                </button>
                 <button class="dashboard-upload-another-btn" id="uploadAnotherBtn">
-                    <span>Upload another image</span>
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M12 15V3M12 3L8 7M12 3L16 7M4 13H20M6 17H18C19.1046 17 20 17.8954 20 19V20C20 21.1046 19.1046 22 18 22H6C4.89543 22 4 21.1046 4 20V19C4 17.8954 4.89543 17 6 17Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
+                    <span>Create Another Video</span>
                 </button>
             </div>
         `;
@@ -512,6 +768,32 @@ document.addEventListener('DOMContentLoaded', function() {
         }
         
         leftArea.appendChild(videoContainer);
+        
+        // Download button handler
+        const downloadBtn = document.getElementById('downloadBtn');
+        if (downloadBtn) {
+            downloadBtn.addEventListener('click', () => {
+                downloadBtn.disabled = true;
+                const span = downloadBtn.querySelector('span');
+                const originalText = span.textContent;
+                span.textContent = 'Downloading...';
+                
+                const link = document.createElement('a');
+                link.href = `/api/download/${jobId}`;
+                link.download = `momently-video-${jobId}.mp4`;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                
+                setTimeout(() => {
+                    downloadBtn.disabled = false;
+                    span.textContent = 'Download Complete!';
+                    setTimeout(() => {
+                        span.textContent = originalText;
+                    }, 2000);
+                }, 1000);
+            });
+        }
         
         // Add click handler for "Upload another image" button
         const uploadAnotherBtn = document.getElementById('uploadAnotherBtn');
@@ -552,4 +834,49 @@ document.addEventListener('DOMContentLoaded', function() {
             });
         }
     }
+    
+    // Show "My Videos" section
+    function showMyVideosSection() {
+        const videos = loadVideoHistory();
+        if (videos.length === 0) {
+            // Remove section if no videos
+            const existingSection = document.getElementById('my-videos-section');
+            if (existingSection) {
+                existingSection.remove();
+            }
+            return;
+        }
+        
+        // Create or update "My Videos" section
+        let myVideosSection = document.getElementById('my-videos-section');
+        if (!myVideosSection) {
+            myVideosSection = document.createElement('div');
+            myVideosSection.id = 'my-videos-section';
+            myVideosSection.className = 'my-videos-section';
+            myVideosSection.innerHTML = `
+                <h3 class="my-videos-title">My Videos</h3>
+                <div class="my-videos-grid" id="myVideosGrid"></div>
+            `;
+            
+            const rightArea = document.querySelector('.dashboard-upload-right');
+            if (rightArea) {
+                rightArea.appendChild(myVideosSection);
+            }
+        }
+        
+        const grid = document.getElementById('myVideosGrid');
+        if (grid) {
+            grid.innerHTML = videos.map((video, index) => `
+                <div class="my-video-item">
+                    <video class="my-video-thumbnail" src="${video.videoUrl}" muted preload="metadata"></video>
+                    <div class="my-video-actions">
+                        <a href="${video.videoUrl}" download="momently-video-${video.jobId || index}.mp4" class="my-video-download">Download</a>
+                    </div>
+                </div>
+            `).join('');
+        }
+    }
+    
+    // Load and display video history on page load
+    showMyVideosSection();
 });

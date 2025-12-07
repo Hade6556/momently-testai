@@ -1,0 +1,14 @@
+{
+  "userId": "f5866663-f3ba-412e-b57a-4653cfe622f8",
+  "videos": [
+    {
+      "videoId": "9621d788-84f7-465d-a131-65bcf82d4618",
+      "jobId": "a96f2c28-e0d0-470a-9158-2bd5196ec3e2",
+      "videoUrl": "https://dnznrvs05pmza.cloudfront.net/b6452e48-6975-4fca-aa35-cdd78c081c29.mp4?_jwt=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJrZXlIYXNoIjoiZWE0N2FmMmZjODJhNjkyZiIsImJ1Y2tldCI6InJ1bndheS10YXNrLWFydGlmYWN0cyIsInN0YWdlIjoicHJvZCIsImV4cCI6MTc2NTIzODQwMH0.BVeLRJ1gGZLRt_ZqPs_zG__YcwXrJG00KzKM5j7YfNo",
+      "thumbnail": null,
+      "createdAt": "2025-12-07T14:20:00.608Z",
+      "status": "completed"
+    }
+  ],
+  "lastUpdated": "2025-12-07T14:20:00.608Z"
+}

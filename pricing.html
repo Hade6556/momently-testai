@@ -30,8 +30,18 @@
 </head>
 <body>
     <!-- Top Banner -->
-    <div class="top-banner">
-        <p>50% off everything holidays season sale</p>
+    <div class="top-banner christmas-banner">
+        <span class="snowflake">❄</span>
+        <span class="snowflake">❄</span>
+        <span class="snowflake">❄</span>
+        <span class="snowflake">❄</span>
+        <span class="snowflake">❄</span>
+        <span class="snowflake">❄</span>
+        <span class="snowflake">❄</span>
+        <span class="snowflake">❄</span>
+        <span class="snowflake">❄</span>
+        <span class="snowflake">❄</span>
+        <p>🎄 <strong>CHRISTMAS SALE:</strong> 50% OFF - Ends Jan 15th at Midnight! <span id="countdown-timer" class="countdown-text"></span></p>
     </div>
 
     <!-- Header -->
@@ -73,7 +83,9 @@
                     <span class="price-original">$3.99</span>
                 </div>
                 <p class="pricing-note">One-time purchase. No hidden fees.</p>
-                <button class="pricing-button" data-price-id="price_1SZZGlAmKe4LySE5GTS2pK0y" data-plan="1">Buy Now</button>
+                <button class="pricing-button" data-price-id="price_1SZZGlAmKe4LySE5GTS2pK0y" data-plan="1">
+                    <span>Get Started</span>
+                </button>
                 <ul class="pricing-features">
                     <li>
                         <img src="/media/checkmark.svg" alt="Checkmark" class="feature-icon">
@@ -123,7 +135,9 @@
                     <span class="price-original">$15.99</span>
                 </div>
                 <p class="pricing-note">One-time purchase. No hidden fees.</p>
-                <button class="pricing-button" data-price-id="price_1SZZHHAmKe4LySE5EHneLKqF" data-plan="5">Buy Now</button>
+                <button class="pricing-button" data-price-id="price_1SZZHHAmKe4LySE5EHneLKqF" data-plan="5">
+                    <span>Get Started</span>
+                </button>
                 <ul class="pricing-features">
                     <li>
                         <img src="/media/checkmark.svg" alt="Checkmark" class="feature-icon">
@@ -176,7 +190,7 @@
                     </div>
                     <p class="pricing-note">One-time purchase. No hidden fees.</p>
                     <button class="pricing-button pricing-button-featured" data-price-id="price_1SZZHdAmKe4LySE5GIu25s3i" data-plan="10">
-                        <span>Buy Now</span>
+                        <span>Get Started</span>
                     </button>
                     <ul class="pricing-features">
                         <li>
@@ -213,7 +227,7 @@
         </div>
         </div>
         <p class="pricing-privacy-bottom">Photos are not stored permanently. Your privacy is our priority.</p>
-
+        
         <!-- Trust Badges -->
         <div class="pricing-trust">
             <div class="trust-item">
@@ -425,6 +439,8 @@
     </footer>
 
     <script src="https://js.stripe.com/v3/"></script>
+    <script src="/js/countdown.js"></script>
+    <script src="/js/exit-intent.js"></script>
     <script src="/js/stripe-checkout.js"></script>
     <script src="/js/script.js"></script>
 </body>

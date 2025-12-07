@@ -1,7 +1,7 @@
 // Stripe Checkout Configuration
 const STRIPE_PUBLISHABLE_KEY = 'pk_live_51SXqdOAmKe4LySE5poMKaaoyET2prwupOkR8xCSt6JDxxmQCOa3qLD45dyPd4LrhWmn2dkJ70S2B8DedCUbSqhTK005P8X6Ehy';
 
-// Price ID mapping based on CSV file
+// Price ID mapping
 const PRICE_IDS = {
     '1': 'price_1SZZGlAmKe4LySE5GTS2pK0y', // 1 Animated Memory
     '5': 'price_1SZZHHAmKe4LySE5EHneLKqF', // 5 Animated Memories
@@ -84,7 +84,9 @@ document.addEventListener('DOMContentLoaded', function() {
                 const data = await response.json();
                 
                 if (!response.ok) {
-                    throw new Error(data.error || 'Failed to create checkout session');
+                    const errorMsg = data.details || data.error || 'Failed to create checkout session';
+                    const errorCode = data.code ? ` (Code: ${data.code})` : '';
+                    throw new Error(`${errorMsg}${errorCode}`);
                 }
                 
                 // Redirect to Stripe Checkout using sessionId

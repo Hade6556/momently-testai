@@ -6,6 +6,8 @@ const { v4: uuidv4 } = require('uuid');
 const axios = require('axios');
 const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
 const runwayService = require('../services/runwayService');
+const userStorage = require('../services/userStorage');
+const emailService = require('../services/emailService');
 
 const router = express.Router();
 
@@ -115,7 +117,7 @@ router.post('/upload', (req, res, next) => {
  * Generate video from uploaded photos
  */
 router.post('/generate', async (req, res) => {
-    const { jobId, videoType, soundtrack } = req.body;
+    const { jobId, videoType, soundtrack, paymentSessionId, customerEmail } = req.body;
 
     console.log(`\n🎬 [API] Video generation request received`);
     console.log(`   Job ID: ${jobId}`);
@@ -132,10 +134,14 @@ router.post('/generate', async (req, res) => {
         return res.status(404).json({ error: 'Job not found' });
     }
 
-    // Update job status
+    // Update job status and store payment info for later video saving
     job.status = 'processing';
     job.videoType = videoType || 'combined';
     job.soundtrack = soundtrack;
+    if (paymentSessionId) {
+        job.paymentSessionId = paymentSessionId;
+        job.customerEmail = customerEmail;
+    }
 
     // Start processing asynchronously
     processVideoGeneration(jobId, job).catch(error => {
@@ -288,12 +294,17 @@ router.get('/download/:jobId', async (req, res) => {
  */
 async function processVideoGeneration(jobId, job) {
     try {
-        job.progress = 10;
+        job.progress = 5;
         console.log(`Starting video generation for job ${jobId}`);
 
         // Convert each photo to video using RunwayML
         const totalFiles = job.files.length;
         job.videoUrls = [];
+        
+        // Base progress calculation: 5% start, 85% for processing, 10% for finalization
+        const startProgress = 5;
+        const processingRange = 85;
+        const finalizationRange = 10;
         
         for (let i = 0; i < totalFiles; i++) {
             const file = job.files[i];
@@ -302,17 +313,34 @@ async function processVideoGeneration(jobId, job) {
             const imageInput = typeof file === 'string' ? file : file;
 
             console.log(`Converting photo ${i + 1}/${totalFiles} to video...`);
-            job.progress = 10 + (i / totalFiles) * 80;
+            
+            // Calculate base progress for this file
+            const fileBaseProgress = startProgress + (i / totalFiles) * processingRange;
+            job.progress = fileBaseProgress;
+            
+            // Simulate progress during API call with incremental updates
+            const progressInterval = setInterval(() => {
+                if (job.progress < fileBaseProgress + (processingRange / totalFiles) - 5) {
+                    job.progress = Math.min(job.progress + 2, fileBaseProgress + (processingRange / totalFiles) - 5);
+                }
+            }, 2000); // Update every 2 seconds
 
             try {
                 // photoToVideo accepts either file path (string) or file object (with buffer)
                 const videoUrl = await runwayService.photoToVideo(imageInput);
+                
+                // Clear the progress interval
+                clearInterval(progressInterval);
+                
+                // Update progress to show this file is done
+                job.progress = fileBaseProgress + (processingRange / totalFiles);
                 
                 // Store RunwayML video URL
                 if (videoUrl) {
                     job.videoUrls.push(videoUrl);
                 }
             } catch (error) {
+                clearInterval(progressInterval);
                 console.error(`\n❌ ERROR converting photo ${i + 1}:`);
                 console.error(`Error message:`, error.message);
                 console.error(`Error stack:`, error.stack);
@@ -324,12 +352,42 @@ async function processVideoGeneration(jobId, job) {
             }
         }
 
-        job.progress = 100;
-        job.status = 'completed';
+        // Finalization phase
+        job.progress = 90;
         
         // Use the first video URL for preview and download
         if (job.videoUrls && job.videoUrls.length > 0) {
             job.videoUrl = job.videoUrls[0];
+            
+            // Save video to user storage if we have payment session info
+            if (job.paymentSessionId) {
+                try {
+                    const userId = await userStorage.getOrCreateUserId(job.paymentSessionId, job.customerEmail);
+                    await userStorage.saveVideo(userId, {
+                        jobId: jobId,
+                        videoUrl: job.videoUrl,
+                        thumbnail: null
+                    });
+                    console.log(`✅ Video saved to user storage for userId: ${userId}`);
+                } catch (error) {
+                    console.error('Error saving video to user storage:', error);
+                    // Don't throw - video generation succeeded even if storage failed
+                }
+            }
+        }
+        
+        // Complete
+        job.progress = 100;
+        job.status = 'completed';
+        
+        // Send video ready email if we have customer email
+        if (job.customerEmail && job.videoUrl) {
+            try {
+                await emailService.sendVideoReady(job.customerEmail, job.videoUrl, jobId);
+            } catch (error) {
+                console.error('Error sending video ready email:', error);
+                // Don't throw - video generation succeeded even if email failed
+            }
         }
 
         console.log(`Video generation completed for job ${jobId}`);
@@ -361,14 +419,31 @@ router.post('/create-checkout-session', async (req, res) => {
             return res.status(400).json({ error: 'Price ID is required' });
         }
         
+        // Log Stripe key type for debugging
+        const stripeKey = process.env.STRIPE_SECRET_KEY || 'NOT SET';
+        const keyType = stripeKey.startsWith('sk_test_') ? 'TEST' : stripeKey.startsWith('sk_live_') ? 'LIVE' : 'UNKNOWN';
         console.log(`\n💳 [API] Creating Stripe Checkout Session`);
+        console.log(`   Stripe Key Type: ${keyType}`);
         console.log(`   Price ID: ${priceId}`);
         console.log(`   Plan ID: ${planId || 'N/A'}`);
         console.log(`   Job ID: ${jobId || 'N/A'}`);
         
+        // Check if price is recurring or one-time
+        let priceType = 'one_time'; // default
+        let checkoutMode = 'payment'; // default for one-time
+        
+        try {
+            const price = await stripe.prices.retrieve(priceId);
+            priceType = price.type; // 'one_time' or 'recurring'
+            checkoutMode = priceType === 'recurring' ? 'subscription' : 'payment';
+            console.log(`   Price Type: ${priceType} -> Using mode: ${checkoutMode}`);
+        } catch (priceError) {
+            console.warn(`   Could not retrieve price details, using default payment mode`);
+        }
+        
         // Create checkout session
         const session = await stripe.checkout.sessions.create({
-            mode: 'payment',
+            mode: checkoutMode,
             payment_method_types: ['card'],
             line_items: [
                 {
@@ -388,8 +463,96 @@ router.post('/create-checkout-session', async (req, res) => {
         
         res.json({ sessionId: session.id });
     } catch (error) {
-        console.error(`❌ [API] Error creating checkout session:`, error);
-        res.status(500).json({ error: 'Failed to create checkout session', details: error.message });
+        console.error(`\n❌ [API] Error creating checkout session:`);
+        console.error(`   Error Type: ${error.type || 'Unknown'}`);
+        console.error(`   Error Message: ${error.message}`);
+        console.error(`   Error Code: ${error.code || 'N/A'}`);
+        if (error.raw) {
+            console.error(`   Stripe Raw Error:`, JSON.stringify(error.raw, null, 2));
+        }
+        console.error(`   Full Error:`, error);
+        
+        // Return more detailed error to frontend
+        res.status(500).json({ 
+            error: 'Failed to create checkout session', 
+            details: error.message,
+            type: error.type,
+            code: error.code
+        });
+    }
+});
+
+/**
+ * POST /api/verify-payment
+ * Verify payment session and send confirmation email
+ */
+router.post('/verify-payment', async (req, res) => {
+    try {
+        const { sessionId } = req.body;
+        
+        if (!sessionId) {
+            return res.status(400).json({ error: 'Session ID is required' });
+        }
+
+        console.log(`\n💳 [API] Verifying payment session: ${sessionId}`);
+
+        // Retrieve the Stripe session to get customer email
+        const session = await stripe.checkout.sessions.retrieve(sessionId);
+        
+        if (session.payment_status !== 'paid') {
+            console.warn(`⚠️ Payment not completed for session ${sessionId}`);
+            return res.status(400).json({ error: 'Payment not completed' });
+        }
+
+        const customerEmail = session.customer_details?.email || session.customer_email;
+        const planId = session.metadata?.planId || '1';
+
+        console.log(`   Customer Email: ${customerEmail || 'Not found'}`);
+        console.log(`   Plan ID: ${planId}`);
+
+        if (customerEmail) {
+            // Send payment confirmation email
+            await emailService.sendPaymentConfirmation(customerEmail, planId, sessionId);
+            
+            res.json({ 
+                success: true, 
+                email: customerEmail,
+                planId: planId,
+                message: 'Payment verified and confirmation email sent'
+            });
+        } else {
+            console.warn(`⚠️ No customer email found in session ${sessionId}`);
+            res.json({ 
+                success: true, 
+                planId: planId,
+                message: 'Payment verified but no email found'
+            });
+        }
+    } catch (error) {
+        console.error('❌ Error verifying payment:', error);
+        res.status(500).json({ 
+            error: 'Failed to verify payment',
+            details: error.message
+        });
+    }
+});
+
+/**
+ * GET /api/user/videos
+ * Get user's video history
+ */
+router.get('/user/videos', async (req, res) => {
+    try {
+        const userId = req.query.userId || req.headers['x-user-id'];
+        if (!userId) {
+            return res.status(400).json({ error: 'User ID required' });
+        }
+
+        const videos = await userStorage.getUserVideos(userId);
+        res.json({ videos });
+    } catch (error) {
+        console.error('Error fetching user videos:', error);
+        res.status(500).json({ error: 'Failed to fetch videos' });
     }
 });
 
