@@ -60,7 +60,7 @@ class EmailService {
                     </div>
                     <p style="color: #666; font-size: 14px; line-height: 1.6; margin-top: 30px;">
                         If you have any questions or need assistance, please don't hesitate to contact us at 
-                        <a href="mailto:support@momently.photos" style="color: #007bff;">support@momently.photos</a>
+                        <a href="mailto:verslasmr@gmail.com" style="color: #007bff;">verslasmr@gmail.com</a>
                     </p>
                     <hr style="border: none; border-top: 1px solid #eee; margin: 30px 0;">
                     <p style="color: #999; font-size: 12px; text-align: center;">
@@ -117,7 +117,7 @@ class EmailService {
                     </p>
                     <p style="color: #666; font-size: 14px; line-height: 1.6;">
                         If you have any questions or need assistance, please contact us at 
-                        <a href="mailto:support@momently.photos" style="color: #007bff;">support@momently.photos</a>
+                        <a href="mailto:verslasmr@gmail.com" style="color: #007bff;">verslasmr@gmail.com</a>
                     </p>
                     <hr style="border: none; border-top: 1px solid #eee; margin: 30px 0;">
                     <p style="color: #999; font-size: 12px; text-align: center;">

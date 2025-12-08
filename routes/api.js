@@ -20,6 +20,23 @@ const runpodService = require('../services/runpodService');
 const userStorage = require('../services/userStorage');
 const emailService = require('../services/emailService');
 
+// Initialize Supabase client
+let supabase = null;
+try {
+    const { createClient } = require('@supabase/supabase-js');
+    const supabaseUrl = process.env.SUPABASE_URL;
+    const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_ANON_KEY;
+    
+    if (supabaseUrl && supabaseKey) {
+        supabase = createClient(supabaseUrl, supabaseKey);
+        console.log('\n✅ [API] Supabase client initialized');
+    } else {
+        console.warn('\n⚠️  [API] Supabase not configured. SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY environment variables are not set.');
+    }
+} catch (error) {
+    console.warn('\n⚠️  [API] Could not initialize Supabase:', error.message);
+}
+
 const router = express.Router();
 
 // Configure multer for file uploads - use memory storage for Vercel serverless compatibility
@@ -525,9 +542,79 @@ router.post('/create-checkout-session', async (req, res) => {
  */
 router.get('/config', (req, res) => {
     const publishableKey = process.env.STRIPE_PUBLISHABLE_KEY || '';
+    // Use provided Supabase publishable key or from env
+    const supabasePublishableKey = process.env.SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_D54x4iLcfvgchbpAPcT5ng_NsZK10SW';
     res.json({
-        stripePublishableKey: publishableKey
+        stripePublishableKey: publishableKey,
+        supabasePublishableKey: supabasePublishableKey
     });
+});
+
+/**
+ * POST /api/save-free-download
+ * Save email and video link to Supabase for free generation downloads
+ */
+router.post('/save-free-download', async (req, res) => {
+    try {
+        if (!supabase) {
+            return res.status(500).json({ 
+                error: 'Supabase is not configured', 
+                details: 'Supabase environment variables are not set.'
+            });
+        }
+        
+        const { email, videoUrl, jobId } = req.body;
+        
+        if (!email || !videoUrl) {
+            return res.status(400).json({ error: 'Email and video URL are required' });
+        }
+        
+        // Validate email format
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(email)) {
+            return res.status(400).json({ error: 'Invalid email format' });
+        }
+        
+        console.log(`\n💾 [API] Saving free download to Supabase`);
+        console.log(`   Email: ${email}`);
+        console.log(`   Job ID: ${jobId || 'N/A'}`);
+        console.log(`   Video URL: ${videoUrl.substring(0, 50)}...`);
+        
+        // Save to Supabase - adjust table name and columns as needed
+        const tableName = process.env.SUPABASE_TABLE_NAME || 'free_video_downloads';
+        const { data, error } = await supabase
+            .from(tableName)
+            .insert([
+                {
+                    email: email,
+                    video_link: videoUrl,
+                    job_id: jobId || null,
+                    created_at: new Date().toISOString()
+                }
+            ])
+            .select();
+        
+        if (error) {
+            console.error(`❌ [API] Supabase insert error:`, error);
+            return res.status(500).json({ 
+                error: 'Failed to save download info', 
+                details: error.message 
+            });
+        }
+        
+        console.log(`✅ [API] Free download saved to Supabase`);
+        res.json({ 
+            success: true, 
+            message: 'Download info saved successfully',
+            data: data 
+        });
+    } catch (error) {
+        console.error('❌ [API] Error saving free download:', error);
+        res.status(500).json({ 
+            error: 'Failed to save download info', 
+            details: error.message 
+        });
+    }
 });
 
 /**

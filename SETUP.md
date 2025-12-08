@@ -32,6 +32,12 @@
      EMAIL_USER=your_email@gmail.com
      EMAIL_PASS=your_app_password_here
      
+     # Supabase Configuration (for free generation downloads)
+     SUPABASE_URL=https://your-project.supabase.co
+     SUPABASE_SERVICE_ROLE_KEY=your_service_role_key_here
+     SUPABASE_PUBLISHABLE_KEY=your_publishable_key_here
+     SUPABASE_TABLE_NAME=free_video_downloads
+     
      # Server Configuration
      PORT=3000
      NODE_ENV=development
@@ -42,6 +48,13 @@
    - Use **Secret key** (starts with `sk_test_` or `sk_live_`) for `STRIPE_SECRET_KEY`
    - Use **Publishable key** (starts with `pk_test_` or `pk_live_`) for `STRIPE_PUBLISHABLE_KEY`
    - Use test keys for development, live keys for production
+   
+   **Important for Supabase (Free Generation Downloads):**
+   - Get your Supabase URL and keys from: https://app.supabase.com/project/_/settings/api
+   - Use **Service Role Key** (secret, starts with `eyJ...`) for `SUPABASE_SERVICE_ROLE_KEY`
+   - Use **anon/public key** (starts with `eyJ...`) for `SUPABASE_PUBLISHABLE_KEY`
+   - Table name defaults to `free_video_downloads` (create table with columns: `email`, `video_link`, `job_id`, `created_at`)
+   - Or specify custom table name with `SUPABASE_TABLE_NAME` environment variable
 
 4. **Create Directories**
    ```bash

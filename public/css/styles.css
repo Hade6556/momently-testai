@@ -237,7 +237,7 @@ p {
 
 /* Hero Section */
 .hero {
-    padding: 60px 18px;
+    padding: 30px 18px 60px 18px;
     max-width: 1920px;
     margin: 0 auto;
     position: relative;
@@ -297,9 +297,9 @@ p {
 }
 
 .cta-wrapper {
-    display: inline-flex;
+    display: flex;
     flex-direction: column;
-    align-items: flex-start;
+    align-items: center;
 }
 
 .privacy-text {
@@ -2250,7 +2250,7 @@ body.has-paywall .dashboard-section {
     
     /* Hero Section */
     .hero {
-        padding: 40px 0 50px;
+        padding: 30px 0 60px 0;
         max-width: 100%;
     }
     
@@ -2319,6 +2319,32 @@ body.has-paywall .dashboard-section {
         padding: 24px 32px;
         font-size: 22px;
         min-height: 68px;
+    }
+    
+.free-generation-text {
+    font-size: 18px;
+    font-weight: 500;
+    color: #FFA10A;
+    text-align: center;
+    width: auto;
+    max-width: 400px;
+    margin-bottom: 12px;
+    padding: 20px 16px;
+    background-color: rgba(255, 161, 10, 0.1);
+    border-radius: 8px;
+    display: block;
+    box-sizing: border-box;
+}
+
+.free-generation-text.no-free {
+    color: #666;
+    background-color: rgba(0, 0, 0, 0.05);
+}
+
+    .free-generation-text {
+        font-size: 16px;
+        margin-bottom: 10px;
+        padding: 6px 12px;
     }
     
     .privacy-text {
@@ -3707,6 +3733,151 @@ table {
     
     .dashboard-option-btn {
         width: 100%;
+    }
+}
+
+/* Email Download Modal */
+.email-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.email-modal-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(4px);
+}
+
+.email-modal-content {
+    position: relative;
+    background-color: var(--bg-color);
+    border-radius: 20px;
+    padding: 40px;
+    max-width: 480px;
+    width: 90%;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+    z-index: 10001;
+}
+
+.email-modal-close {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    background: none;
+    border: none;
+    font-size: 32px;
+    color: #999;
+    cursor: pointer;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    transition: all 0.3s;
+    line-height: 1;
+    padding: 0;
+}
+
+.email-modal-close:hover {
+    background-color: #f0f0f0;
+    color: var(--text-dark);
+}
+
+.email-modal-title {
+    font-size: 24px;
+    font-weight: 500;
+    color: var(--text-dark);
+    margin: 0 0 12px 0;
+    text-align: center;
+}
+
+.email-modal-description {
+    font-size: 16px;
+    color: #666;
+    margin: 0 0 30px 0;
+    text-align: center;
+    line-height: 1.5;
+}
+
+.email-modal-form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.email-modal-input {
+    width: 100%;
+    padding: 16px 20px;
+    font-size: 16px;
+    border: 2px solid #D5CFCF;
+    border-radius: 12px;
+    font-family: 'DM Sans', sans-serif;
+    box-sizing: border-box;
+    transition: border-color 0.3s;
+}
+
+.email-modal-input:focus {
+    outline: none;
+    border-color: var(--button-bg);
+}
+
+.email-modal-submit {
+    width: 100%;
+    padding: 16px 28px;
+    background-color: var(--button-bg);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 500;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    transition: opacity 0.3s;
+}
+
+.email-modal-submit:hover {
+    opacity: 0.9;
+}
+
+.email-modal-submit:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.email-modal-error {
+    color: #FF4242;
+    font-size: 14px;
+    text-align: center;
+    margin-top: 10px;
+    padding: 10px;
+    background-color: rgba(255, 66, 66, 0.1);
+    border-radius: 8px;
+}
+
+@media (max-width: 768px) {
+    .email-modal-content {
+        padding: 30px 20px;
+        max-width: 90%;
+    }
+    
+    .email-modal-title {
+        font-size: 22px;
+    }
+    
+    .email-modal-description {
+        font-size: 15px;
     }
 }
 

@@ -71,44 +71,46 @@ document.addEventListener('DOMContentLoaded', function() {
         
         planSelected = planId;
         
-        // Verify payment with Stripe if session_id is present
+        // Verify payment with Stripe if session_id is present (async function)
         if (sessionId) {
-            try {
-                console.log(`💳 Verifying payment session: ${sessionId}`);
-                
-                const verifyResponse = await fetch('/api/verify-payment', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({ sessionId: sessionId })
-                });
-                
-                const verifyData = await verifyResponse.json();
-                
-                if (verifyResponse.ok && verifyData.success) {
-                    console.log(`✅ Payment verified for plan ${planId}`);
+            (async () => {
+                try {
+                    console.log(`💳 Verifying payment session: ${sessionId}`);
                     
-                    // Store payment info in localStorage
-                    const paymentInfo = {
-                        sessionId: sessionId,
-                        customerEmail: verifyData.email || null,
-                        verifiedAt: new Date().toISOString()
-                    };
-                    localStorage.setItem('paymentInfo', JSON.stringify(paymentInfo));
-                    localStorage.setItem('paymentSessionId', sessionId);
+                    const verifyResponse = await fetch('/api/verify-payment', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ sessionId: sessionId })
+                    });
                     
-                    if (verifyData.email) {
-                        localStorage.setItem('customerEmail', verifyData.email);
+                    const verifyData = await verifyResponse.json();
+                    
+                    if (verifyResponse.ok && verifyData.success) {
+                        console.log(`✅ Payment verified for plan ${planId}`);
+                        
+                        // Store payment info in localStorage
+                        const paymentInfo = {
+                            sessionId: sessionId,
+                            customerEmail: verifyData.email || null,
+                            verifiedAt: new Date().toISOString()
+                        };
+                        localStorage.setItem('paymentInfo', JSON.stringify(paymentInfo));
+                        localStorage.setItem('paymentSessionId', sessionId);
+                        
+                        if (verifyData.email) {
+                            localStorage.setItem('customerEmail', verifyData.email);
+                        }
+                    } else {
+                        console.warn(`⚠️ Payment verification failed:`, verifyData.error || verifyData.message);
+                        // Continue anyway - payment might still be valid but verification failed
                     }
-                } else {
-                    console.warn(`⚠️ Payment verification failed:`, verifyData.error || verifyData.message);
-                    // Continue anyway - payment might still be valid but verification failed
+                } catch (error) {
+                    console.error('Error verifying payment:', error);
+                    // Continue anyway - don't block user if verification fails
                 }
-            } catch (error) {
-                console.error('Error verifying payment:', error);
-                // Continue anyway - don't block user if verification fails
-            }
+            })();
         }
         
         // Initialize credits for the selected plan
@@ -162,10 +164,33 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
     
-    // If no plan selected, redirect to pricing
+    // Free generation check function
+    function getFreeGenerationUsed() {
+        return localStorage.getItem('freeGenerationUsed') === 'true';
+    }
+    
+    function setFreeGenerationUsed() {
+        localStorage.setItem('freeGenerationUsed', 'true');
+    }
+    
+    function hasFreeGeneration() {
+        return !getFreeGenerationUsed();
+    }
+    
+    // If no plan selected, check for free generation
     if (!planSelected) {
-        window.location.href = '/pricing';
-        return; // Exit early
+        if (hasFreeGeneration()) {
+            // User has free generation available - allow access
+            console.log('✅ Free generation available');
+            // Initialize free generation credits
+            sessionStorage.setItem('remainingCredits', '1');
+            sessionStorage.setItem('maxCredits', '1');
+            sessionStorage.setItem('usingFreeGeneration', 'true');
+        } else {
+            // No plan and no free generation - redirect to pricing
+            window.location.href = '/pricing';
+            return; // Exit early
+        }
     }
     
     // User has selected a plan - proceed with normal dashboard functionality
@@ -230,10 +255,27 @@ document.addEventListener('DOMContentLoaded', function() {
     let uploadedFiles = [];
     let currentJobId = uploadJobId || null;
     
+    if (!fileInput) {
+        console.error('Dashboard file input not found!');
+    } else {
+        console.log('Dashboard file input found');
+    }
+    
+    if (!uploadZone) {
+        console.error('Upload zone not found!');
+    } else {
+        console.log('Upload zone found');
+    }
+    
     // Click to upload
-    uploadZone.addEventListener('click', () => {
-        fileInput.click();
-    });
+    if (uploadZone && fileInput) {
+        uploadZone.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            console.log('Dashboard upload zone clicked');
+            fileInput.click();
+        });
+    }
     
     // Drag and drop handlers
     uploadZone.addEventListener('dragover', (e) => {
@@ -587,10 +629,19 @@ document.addEventListener('DOMContentLoaded', function() {
         console.log(`[Dashboard] Starting generation with jobId: ${currentJobId}`);
         
         try {
-            // Payment info is optional (not required when Stripe is disabled)
-            const paymentInfo = JSON.parse(localStorage.getItem('paymentInfo') || '{}');
-            const paymentSessionId = paymentInfo.sessionId || localStorage.getItem('paymentSessionId') || null;
-            const customerEmail = paymentInfo.customerEmail || null;
+            // Check if using free generation
+            const usingFreeGeneration = sessionStorage.getItem('usingFreeGeneration') === 'true';
+            
+            // Payment info is optional (not required for free generation or when Stripe is disabled)
+            let paymentSessionId = null;
+            let customerEmail = null;
+            
+            if (!usingFreeGeneration) {
+                // Only require payment if not using free generation
+                const paymentInfo = JSON.parse(localStorage.getItem('paymentInfo') || '{}');
+                paymentSessionId = paymentInfo.sessionId || localStorage.getItem('paymentSessionId') || null;
+                customerEmail = paymentInfo.customerEmail || null;
+            }
             
             // Start video generation (single clips only)
             const response = await fetch('/api/generate', {
@@ -653,6 +704,15 @@ document.addEventListener('DOMContentLoaded', function() {
                         });
                     }
                     
+                    // Check if this was a free generation
+                    const usingFreeGeneration = sessionStorage.getItem('usingFreeGeneration') === 'true';
+                    if (usingFreeGeneration) {
+                        // Mark free generation as used
+                        localStorage.setItem('freeGenerationUsed', 'true');
+                        sessionStorage.removeItem('usingFreeGeneration');
+                        console.log('✅ Free generation used');
+                    }
+                    
                     // Decrement credits after successful generation
                     const remainingCredits = parseInt(sessionStorage.getItem('remainingCredits') || '0', 10);
                     const newCredits = Math.max(0, remainingCredits - 1);
@@ -675,13 +735,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     button.disabled = false;
                     button.querySelector('span').textContent = 'Download Video';
                     button.onclick = () => {
-                        // Trigger download by creating a temporary link
-                        const link = document.createElement('a');
-                        link.href = `/api/download/${jobId}`;
-                        link.download = `momently-video-${jobId}.mp4`;
-                        document.body.appendChild(link);
-                        link.click();
-                        document.body.removeChild(link);
+                        handleVideoDownload(jobId, data.videoUrl);
                     };
                     
                     // Refresh My Videos section
@@ -757,7 +811,163 @@ document.addEventListener('DOMContentLoaded', function() {
     }
     
     // Show video preview on the left side
-    function showVideoPreview(videoUrl, jobId) {
+        // Check if this was a free generation download
+    function isFreeGenerationDownload(jobId) {
+        // Check if user used free generation for this video
+        const usedFreeGeneration = sessionStorage.getItem('usingFreeGeneration') === 'true' || 
+                                   (localStorage.getItem('freeGenerationUsed') === 'true' && 
+                                    !sessionStorage.getItem('planSelected'));
+        
+        // Also check if we haven't already collected email for this download
+        const alreadyCollectedEmail = jobId && sessionStorage.getItem(`emailCollected_${jobId}`) === 'true';
+        
+        return usedFreeGeneration && !alreadyCollectedEmail;
+    }
+    
+    // Handle video download - show email popup for free generation
+    function handleVideoDownload(jobId, videoUrl) {
+        // Check if this is a free generation download
+        if (isFreeGenerationDownload(jobId)) {
+            // Show email popup for free generation
+            showEmailDownloadModal(jobId, videoUrl);
+        } else {
+            // Direct download for paid plans
+            triggerVideoDownload(jobId);
+        }
+    }
+    
+    // Show email popup modal
+    function showEmailDownloadModal(jobId, videoUrl) {
+        const modal = document.getElementById('emailDownloadModal');
+        const form = document.getElementById('emailDownloadForm');
+        const emailInput = document.getElementById('emailInput');
+        const errorMsg = document.getElementById('emailModalError');
+        const closeBtn = document.getElementById('emailModalClose');
+        const submitBtn = form.querySelector('button[type="submit"]');
+        
+        // Reset form
+        form.reset();
+        errorMsg.style.display = 'none';
+        modal.style.display = 'flex';
+        
+        // Close button handler
+        closeBtn.onclick = () => {
+            modal.style.display = 'none';
+        };
+        
+        // Overlay click to close
+        modal.querySelector('.email-modal-overlay').onclick = () => {
+            modal.style.display = 'none';
+        };
+        
+        // Form submission
+        form.onsubmit = async (e) => {
+            e.preventDefault();
+            
+            const email = emailInput.value.trim();
+            
+            if (!email) {
+                errorMsg.textContent = 'Please enter your email address';
+                errorMsg.style.display = 'block';
+                return;
+            }
+            
+            // Validate email format
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email)) {
+                errorMsg.textContent = 'Please enter a valid email address';
+                errorMsg.style.display = 'block';
+                return;
+            }
+            
+            // Disable submit button
+            submitBtn.disabled = true;
+            submitBtn.querySelector('span').textContent = 'Submitting...';
+            errorMsg.style.display = 'none';
+            
+            try {
+                // Save email and video link to Supabase
+                const response = await fetch('/api/save-free-download', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        email: email,
+                        videoUrl: videoUrl || `/api/download/${jobId}`,
+                        jobId: jobId
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok && data.success) {
+                    console.log('✅ Email and video link saved to Supabase');
+                    
+                    // Mark that we've collected email for this specific download
+                    sessionStorage.setItem(`emailCollected_${jobId}`, 'true');
+                    
+                    // Close modal
+                    modal.style.display = 'none';
+                    
+                    // Trigger download
+                    triggerVideoDownload(jobId);
+                } else {
+                    throw new Error(data.error || data.details || 'Failed to save email');
+                }
+            } catch (error) {
+                console.error('Error saving email:', error);
+                errorMsg.textContent = error.message || 'Failed to save email. Please try again.';
+                errorMsg.style.display = 'block';
+                submitBtn.disabled = false;
+                submitBtn.querySelector('span').textContent = 'Submit & Download';
+            }
+        };
+    }
+    
+    // Trigger actual video download
+    function triggerVideoDownload(jobId) {
+        const downloadBtn = document.getElementById('downloadBtn');
+        const generateBtn = document.querySelector('.dashboard-generate-btn');
+        
+        // Determine which button was clicked
+        const button = downloadBtn || (generateBtn && generateBtn.querySelector('span').textContent === 'Download Video' ? generateBtn : null);
+        
+        if (button) {
+            button.disabled = true;
+            const span = button.querySelector('span');
+            const originalText = span.textContent;
+            span.textContent = 'Downloading...';
+            
+            // Create download link
+            const link = document.createElement('a');
+            link.href = `/api/download/${jobId}`;
+            link.download = `momently-video-${jobId}.mp4`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            setTimeout(() => {
+                if (button) {
+                    button.disabled = false;
+                    span.textContent = 'Download Complete!';
+                    setTimeout(() => {
+                        span.textContent = originalText;
+                    }, 2000);
+                }
+            }, 1000);
+        } else {
+            // Fallback if button not found
+            const link = document.createElement('a');
+            link.href = `/api/download/${jobId}`;
+            link.download = `momently-video-${jobId}.mp4`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+    }
+
+function showVideoPreview(videoUrl, jobId) {
         // Hide upload zone and image grid
         uploadZone.style.display = 'none';
         imageGrid.style.display = 'none';
@@ -804,25 +1014,10 @@ document.addEventListener('DOMContentLoaded', function() {
         const downloadBtn = document.getElementById('downloadBtn');
         if (downloadBtn) {
             downloadBtn.addEventListener('click', () => {
-                downloadBtn.disabled = true;
-                const span = downloadBtn.querySelector('span');
-                const originalText = span.textContent;
-                span.textContent = 'Downloading...';
-                
-                const link = document.createElement('a');
-                link.href = `/api/download/${jobId}`;
-                link.download = `momently-video-${jobId}.mp4`;
-                document.body.appendChild(link);
-                link.click();
-                document.body.removeChild(link);
-                
-                setTimeout(() => {
-                    downloadBtn.disabled = false;
-                    span.textContent = 'Download Complete!';
-                    setTimeout(() => {
-                        span.textContent = originalText;
-                    }, 2000);
-                }, 1000);
+                // Get video URL from the video element or use jobId to construct download URL
+                const videoElement = document.querySelector('.dashboard-video-element');
+                const videoUrl = videoElement ? videoElement.src : null;
+                handleVideoDownload(jobId, videoUrl);
             });
         }
         

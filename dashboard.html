@@ -115,8 +115,31 @@
         </div>
     </footer>
 
+    <!-- Email Popup Modal for Free Downloads -->
+    <div id="emailDownloadModal" class="email-modal" style="display: none;">
+        <div class="email-modal-overlay"></div>
+        <div class="email-modal-content">
+            <button class="email-modal-close" id="emailModalClose">&times;</button>
+            <h3 class="email-modal-title">Enter Your Email</h3>
+            <p class="email-modal-description">We will send you the video link to download to your email.</p>
+            <form id="emailDownloadForm" class="email-modal-form">
+                <input 
+                    type="email" 
+                    id="emailInput" 
+                    class="email-modal-input" 
+                    placeholder="your.email@example.com" 
+                    required
+                >
+                <button type="submit" class="email-modal-submit">
+                    <span>Submit & Download</span>
+                </button>
+            </form>
+            <p class="email-modal-error" id="emailModalError" style="display: none;"></p>
+        </div>
+    </div>
 
     <script src="https://js.stripe.com/v3/"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="/js/countdown.js"></script>
     <script src="/js/stripe-checkout.js"></script>
     <script src="/js/dashboard.js"></script>

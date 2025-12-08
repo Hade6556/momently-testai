@@ -1,5 +1,34 @@
+// Free Generation Management
+function getFreeGenerationUsed() {
+    return localStorage.getItem('freeGenerationUsed') === 'true';
+}
+
+function setFreeGenerationUsed() {
+    localStorage.setItem('freeGenerationUsed', 'true');
+}
+
+function hasFreeGeneration() {
+    return !getFreeGenerationUsed();
+}
+
+// Update free generation indicator text
+function updateFreeGenerationIndicator() {
+    const indicator = document.getElementById('free-generation-indicator');
+    if (indicator) {
+        if (hasFreeGeneration()) {
+            indicator.textContent = '1 free video generation left';
+            indicator.classList.remove('no-free');
+        } else {
+            indicator.textContent = 'Free generation used - choose a plan to continue';
+            indicator.classList.add('no-free');
+        }
+    }
+}
+
 // Hamburger Menu Toggle
 document.addEventListener('DOMContentLoaded', function() {
+    // Update free generation indicator on page load
+    updateFreeGenerationIndicator();
     const mobileMenuToggle = document.querySelector('.mobile-menu-toggle');
     const nav = document.querySelector('.nav');
     
@@ -169,47 +198,58 @@ document.addEventListener('DOMContentLoaded', function() {
         // Scroll every 5 seconds
         setInterval(scroll, 5000);
     }
-    
-    // Notification function
-    function showNotification(message, type = 'error') {
-        // Remove existing notifications
-        const existing = document.querySelector('.page-notification');
-        if (existing) {
-            existing.remove();
-        }
-        
-        const notification = document.createElement('div');
-        notification.className = `page-notification page-notification-${type}`;
-        notification.textContent = message;
-        document.body.appendChild(notification);
-        
-        // Trigger animation
-        setTimeout(() => {
-            notification.classList.add('show');
-        }, 10);
-        
-        // Remove after 5 seconds
-        setTimeout(() => {
-            notification.classList.remove('show');
-            setTimeout(() => {
-                notification.remove();
-            }, 300);
-        }, 5000);
+});
+
+// Notification function (global scope so it can be used everywhere)
+function showNotification(message, type = 'error') {
+    // Remove existing notifications
+    const existing = document.querySelector('.page-notification');
+    if (existing) {
+        existing.remove();
     }
     
-    // CTA Button File Upload Functionality
+    const notification = document.createElement('div');
+    notification.className = `page-notification page-notification-${type}`;
+    notification.textContent = message;
+    document.body.appendChild(notification);
+    
+    // Trigger animation
+    setTimeout(() => {
+        notification.classList.add('show');
+    }, 10);
+    
+    // Remove after 5 seconds
+    setTimeout(() => {
+        notification.classList.remove('show');
+        setTimeout(() => {
+            notification.remove();
+        }, 300);
+    }, 5000);
+}
+
+// CTA Button File Upload Functionality
+document.addEventListener('DOMContentLoaded', function() {
     const ctaButtons = document.querySelectorAll('.btn-upload, .btn-primary, .btn-primary-large');
     let fileInput = null;
     
     // Create hidden file input
     function createFileInput() {
-        if (fileInput) return fileInput;
+        if (fileInput && document.body.contains(fileInput)) {
+            return fileInput;
+        }
+        
+        // Remove old file input if it exists
+        if (fileInput && fileInput.parentNode) {
+            fileInput.parentNode.removeChild(fileInput);
+        }
         
         fileInput = document.createElement('input');
         fileInput.type = 'file';
         fileInput.accept = 'image/jpeg,image/jpg,image/png,image/heic';
         fileInput.multiple = true;
         fileInput.style.display = 'none';
+        fileInput.style.position = 'absolute';
+        fileInput.style.visibility = 'hidden';
         
         fileInput.addEventListener('change', async (e) => {
             const files = Array.from(e.target.files);
@@ -281,8 +321,14 @@ document.addEventListener('DOMContentLoaded', function() {
                             try {
                                 // Store only the first image's data URL
                                 sessionStorage.setItem('firstImageDataUrl', e.target.result);
-                                // Redirect to pricing page after image is loaded
-                                window.location.href = '/pricing';
+                                // Check if free generation is available
+                                if (hasFreeGeneration()) {
+                                    // Redirect to dashboard for free generation
+                                    window.location.href = '/dashboard';
+                                } else {
+                                    // Redirect to pricing page to select a plan
+                                    window.location.href = '/pricing';
+                                }
                             } catch (error) {
                                 // Handle QuotaExceededError
                                 if (error.name === 'QuotaExceededError' || error.code === 22) {
@@ -298,7 +344,7 @@ document.addEventListener('DOMContentLoaded', function() {
                                             if (originalText) {
                                                 span.textContent = originalText;
                                             } else if (btn.classList.contains('btn-primary')) {
-                                                span.textContent = 'Try it now!';
+                                                span.textContent = 'Try 1 time for free!';
                                             } else {
                                                 span.textContent = 'Upload single or multiple images';
                                             }
@@ -338,7 +384,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         if (originalText) {
                             span.textContent = originalText;
                         } else if (btn.classList.contains('btn-primary')) {
-                            span.textContent = 'Try it now!';
+                            span.textContent = 'Try 1 time for free!';
                         } else {
                             span.textContent = 'Upload single or multiple images';
                         }
@@ -353,11 +399,21 @@ document.addEventListener('DOMContentLoaded', function() {
     
     // Add click handlers to all CTA buttons
     ctaButtons.forEach(button => {
-        button.addEventListener('click', () => {
+        button.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            console.log('CTA button clicked');
             const input = createFileInput();
-            input.click();
+            if (input) {
+                console.log('File input created, triggering click');
+                input.click();
+            } else {
+                console.error('Failed to create file input');
+            }
         });
     });
+    
+    console.log(`Found ${ctaButtons.length} CTA buttons`);
     
     // Dashboard functionality
     // Option buttons toggle
