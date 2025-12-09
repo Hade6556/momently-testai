@@ -284,7 +284,7 @@
         }
       },
       "widgets_values": [
-        "low quality, worst quality, artifacts, blurry, distortion, deformed face, extra limbs, extra fingers, stretched body, oversaturated colors, text, subtitles, watermark, logo, jitter, flicker, new elements appearing, elements disappearing, additional animals, additional people, things entering frame, things leaving frame, elements not in original image, face shifting, different faces, face morphing, face changing, face transformation, face swap, face replacement, facial structure changes, face shape changes"
+        "low quality, worst quality, artifacts, blurry, distortion, deformed face, extra limbs, extra fingers, stretched body, oversaturated colors, text, subtitles, watermark, logo, jitter, flicker, new elements appearing, elements disappearing, additional animals, additional people, things entering frame, things leaving frame, elements not in original image, face shifting, different faces, face morphing, face changing, face transformation, face swap, face replacement, facial structure changes, face shape changes, generating new faces, creating new faces, different people, new people, random people, strangers, unknown faces, faces that are not in the input image, any face that does not match the input image exactly, face generation, face creation, altering face identity, changing who the person is"
       ],
       "color": "#322",
       "bgcolor": "#533"
@@ -615,7 +615,7 @@
       },
       "widgets_values": [
         "enable",
-        844402621029373,
+        -1,
         "randomize",
         4,
         1,
@@ -841,7 +841,7 @@
         }
       },
       "widgets_values": [
-        "Old family photo brought to life, natural subtle motion, slight wobble only, frame strictly not moving, soft warm light, faces stay exactly the same, only expressions change, eyes looking and blinking, natural eye movements, smiling faces, positive emotions, joyful expressions, happy emotions, emotional and nostalgic, high quality, detailed, no distortion, no flicker, only animate existing elements, nothing enters frame, nothing leaves frame, no new elements, if animals present they breathe naturally and look at owner, everything that is in the picture stays there"
+        "Exact faces from the input image must be preserved, no face changes, no face generation, use the original faces exactly as they appear in the input image, preserve exact facial features, preserve exact face structure, preserve exact face shape, preserve exact face appearance, old family photo brought to life, natural subtle motion, slight wobble only, frame strictly not moving, soft warm light, faces stay exactly the same, only expressions change, eyes looking and blinking, natural eye movements, smiling faces, positive emotions, joyful expressions, happy emotions, emotional and nostalgic, high quality, detailed, no distortion, no flicker, only animate existing elements, nothing enters frame, nothing leaves frame, no new elements, no new people, no new faces, no generated faces, if animals present they breathe naturally and look at owner, everything that is in the picture stays there, use input image faces exactly"
       ],
       "color": "#232",
       "bgcolor": "#353"

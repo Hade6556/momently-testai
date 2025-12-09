@@ -329,13 +329,13 @@ p {
 }
 
 .btn-upload {
-    background-color: var(--button-bg);
+    background-color: #E63946;
     color: var(--text-light);
     border: none;
-    padding: 18px 28px;
+    padding: 24px 28px;
     border-radius: 18px;
     font-size: 18px;
-    font-weight: 400;
+    font-weight: 500;
     font-family: 'DM Sans', sans-serif;
     cursor: pointer;
     display: flex;
@@ -344,6 +344,11 @@ p {
     width: auto;
     max-width: 400px;
     justify-content: space-between;
+    transition: opacity 0.2s;
+}
+
+.btn-upload:hover {
+    opacity: 0.9;
 }
 
 .upload-icon {
@@ -1475,6 +1480,26 @@ p {
 .dashboard-generate-btn:disabled {
     opacity: 0.6;
     cursor: not-allowed;
+}
+
+.dashboard-generate-btn.dashboard-download-mode {
+    background-color: #28a745;
+    background: linear-gradient(135deg, #28a745, #20c997);
+    opacity: 1 !important;
+}
+
+.dashboard-generate-btn.dashboard-download-mode:hover {
+    background: linear-gradient(135deg, #218838, #1aa179);
+    opacity: 1 !important;
+}
+
+.dashboard-generate-btn.dashboard-download-mode .dashboard-generate-icon {
+    filter: invert(1);
+}
+
+.dashboard-generate-btn.dashboard-download-mode svg.dashboard-generate-icon {
+    filter: none;
+    stroke: white;
 }
 
 @media (max-width: 1400px) {

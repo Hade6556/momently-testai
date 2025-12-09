@@ -237,7 +237,7 @@ document.addEventListener('DOMContentLoaded', function() {
             } else {
                 generateBtn.disabled = false;
                 generateBtn.querySelector('span').textContent = 'Generate my video';
-                generateBtn.style.opacity = '1';
+                generateBtn.style.opacity = '';
             }
         }
     }
@@ -734,6 +734,19 @@ document.addEventListener('DOMContentLoaded', function() {
                     // Update button to download
                     button.disabled = false;
                     button.querySelector('span').textContent = 'Download Video';
+                    
+                    // Remove any inline opacity styles
+                    button.style.opacity = '';
+                    
+                    // Change button style for download mode
+                    button.classList.add('dashboard-download-mode');
+                    const icon = button.querySelector('.dashboard-generate-icon');
+                    if (icon) {
+                        icon.outerHTML = `<svg class="dashboard-generate-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M21 15V19C21 19.5304 20.7893 20.0391 20.4142 20.4142C20.0391 20.7893 19.5304 21 19 21H5C4.46957 21 3.96086 20.7893 3.58579 20.4142C3.21071 20.0391 3 19.5304 3 19V15M7 10L12 15M12 15L17 10M12 15V3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>`;
+                    }
+                    
                     button.onclick = () => {
                         handleVideoDownload(jobId, data.videoUrl);
                     };
@@ -927,15 +940,11 @@ document.addEventListener('DOMContentLoaded', function() {
     
     // Trigger actual video download
     function triggerVideoDownload(jobId) {
-        const downloadBtn = document.getElementById('downloadBtn');
         const generateBtn = document.querySelector('.dashboard-generate-btn');
         
-        // Determine which button was clicked
-        const button = downloadBtn || (generateBtn && generateBtn.querySelector('span').textContent === 'Download Video' ? generateBtn : null);
-        
-        if (button) {
-            button.disabled = true;
-            const span = button.querySelector('span');
+        if (generateBtn) {
+            generateBtn.disabled = true;
+            const span = generateBtn.querySelector('span');
             const originalText = span.textContent;
             span.textContent = 'Downloading...';
             
@@ -948,8 +957,8 @@ document.addEventListener('DOMContentLoaded', function() {
             document.body.removeChild(link);
             
             setTimeout(() => {
-                if (button) {
-                    button.disabled = false;
+                if (generateBtn) {
+                    generateBtn.disabled = false;
                     span.textContent = 'Download Complete!';
                     setTimeout(() => {
                         span.textContent = originalText;
@@ -983,12 +992,6 @@ function showVideoPreview(videoUrl, jobId) {
                 </video>
             </div>
             <div class="dashboard-video-actions">
-                <button class="dashboard-download-btn-large" id="downloadBtn">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-                        <path d="M21 15V19C21 19.5304 20.7893 20.0391 20.4142 20.4142C20.0391 20.7893 19.5304 21 19 21H5C4.46957 21 3.96086 20.7893 3.58579 20.4142C3.21071 20.0391 3 19.5304 3 19V15M7 10L12 15M12 15L17 10M12 15V3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                    <span>Download Your Video</span>
-                </button>
                 <button class="dashboard-upload-another-btn" id="uploadAnotherBtn">
                     <span>Create Another Video</span>
                 </button>
@@ -1009,17 +1012,6 @@ function showVideoPreview(videoUrl, jobId) {
         }
         
         leftArea.appendChild(videoContainer);
-        
-        // Download button handler
-        const downloadBtn = document.getElementById('downloadBtn');
-        if (downloadBtn) {
-            downloadBtn.addEventListener('click', () => {
-                // Get video URL from the video element or use jobId to construct download URL
-                const videoElement = document.querySelector('.dashboard-video-element');
-                const videoUrl = videoElement ? videoElement.src : null;
-                handleVideoDownload(jobId, videoUrl);
-            });
-        }
         
         // Add click handler for "Upload another image" button
         const uploadAnotherBtn = document.getElementById('uploadAnotherBtn');
@@ -1046,6 +1038,14 @@ function showVideoPreview(videoUrl, jobId) {
                 if (generateBtn) {
                     generateBtn.disabled = false;
                     generateBtn.querySelector('span').textContent = 'Generate my video';
+                    generateBtn.classList.remove('dashboard-download-mode');
+                    
+                    // Reset icon back to generate icon if it's an SVG (download icon)
+                    const icon = generateBtn.querySelector('.dashboard-generate-icon');
+                    if (icon && (icon.tagName === 'SVG' || icon.tagName === 'svg')) {
+                        icon.outerHTML = '<img src="/media/generate.svg" alt="Generate" class="dashboard-generate-icon">';
+                    }
+                    
                     generateBtn.onclick = null; // Remove previous download handler
                 }
                 
