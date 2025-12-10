@@ -1,36 +1,56 @@
-// Christmas Sale Countdown Timer
+// Flash Sale Countdown Timer - 48 hours rolling countdown
 (function() {
+    // Get or set the countdown end time in localStorage
+    function getEndTime() {
+        const storedEndTime = localStorage.getItem('flashSaleEndTime');
+        const now = new Date().getTime();
+        
+        if (storedEndTime) {
+            const endTime = parseInt(storedEndTime);
+            // If stored time is still in the future, use it
+            if (endTime > now) {
+                return endTime;
+            }
+        }
+        
+        // Set new 48-hour countdown from now
+        const newEndTime = now + (48 * 60 * 60 * 1000); // 48 hours in milliseconds
+        localStorage.setItem('flashSaleEndTime', newEndTime.toString());
+        return newEndTime;
+    }
+    
     function updateCountdown() {
-        // Set end date to January 15, 2026 at 11:59 PM UTC (extended sale)
-        // Using UTC to avoid timezone issues
-        const endDate = new Date(Date.UTC(2026, 0, 15, 23, 59, 59)).getTime();
+        const endDate = getEndTime();
         const now = new Date().getTime();
         const distance = endDate - now;
         
         const countdownElement = document.getElementById('countdown-timer');
         if (!countdownElement) {
-            // Element not found yet, try again later
             return;
         }
         
         if (distance > 0) {
-            const days = Math.floor(distance / (1000 * 60 * 60 * 24));
-            const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const hours = Math.floor(distance / (1000 * 60 * 60));
             const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
             const seconds = Math.floor((distance % (1000 * 60)) / 1000);
             
-            if (days > 0) {
-                countdownElement.textContent = `(${days}d ${hours}h ${minutes}m left)`;
-            } else if (hours > 0) {
-                countdownElement.textContent = `(${hours}h ${minutes}m ${seconds}s left)`;
-            } else {
-                countdownElement.textContent = `(${minutes}m ${seconds}s left)`;
-            }
+            // Format with leading zeros
+            const h = hours.toString().padStart(2, '0');
+            const m = minutes.toString().padStart(2, '0');
+            const s = seconds.toString().padStart(2, '0');
             
+            countdownElement.textContent = `${h}:${m}:${s}`;
             countdownElement.style.fontWeight = 'bold';
-            countdownElement.style.animation = 'pulse 2s infinite';
+            
+            // Add urgency styling when under 2 hours
+            if (hours < 2) {
+                countdownElement.style.color = '#FFD700';
+                countdownElement.style.animation = 'pulse 1s infinite';
+            }
         } else {
-            countdownElement.textContent = '(Sale Ended)';
+            // Reset the countdown for returning visitors
+            localStorage.removeItem('flashSaleEndTime');
+            countdownElement.textContent = 'EXPIRED';
             countdownElement.style.opacity = '0.7';
         }
     }
@@ -46,4 +66,3 @@
         setInterval(updateCountdown, 1000);
     }
 })();
-

@@ -3,12 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pricing - Momently Photos</title>
+    <title>Get More Memory Videos - Momently Photos</title>
     <link rel="icon" type="image/png" href="/media/smalllogoicon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="/css/pricing.css">
     
     <!-- Meta Pixel Code -->
     <script>
@@ -28,22 +29,7 @@
     /></noscript>
     <!-- End Meta Pixel Code -->
 </head>
-<body>
-    <!-- Top Banner -->
-    <div class="top-banner christmas-banner">
-        <span class="snowflake">❄</span>
-        <span class="snowflake">❄</span>
-        <span class="snowflake">❄</span>
-        <span class="snowflake">❄</span>
-        <span class="snowflake">❄</span>
-        <span class="snowflake">❄</span>
-        <span class="snowflake">❄</span>
-        <span class="snowflake">❄</span>
-        <span class="snowflake">❄</span>
-        <span class="snowflake">❄</span>
-        <p>🎄 <strong>CHRISTMAS SALE:</strong> 50% OFF - Ends Jan 15th at Midnight! <span id="countdown-timer" class="countdown-text"></span></p>
-    </div>
-
+<body class="pricing-page">
     <!-- Header -->
     <header class="header">
         <div class="header-content">
@@ -55,377 +41,91 @@
                 </div>
             </a>
             <nav class="nav">
-                <a href="/#how-it-works" class="nav-link">How it works</a>
-                <a href="/pricing" class="nav-link">pricing</a>
-                <a href="/#help" class="nav-link">help</a>
-                <button class="btn-primary">Try it now!</button>
+                <a href="/" class="btn-secondary nav-cta">← Back to Home</a>
             </nav>
         </div>
     </header>
 
     <!-- Pricing Section -->
-    <section class="pricing-section" id="pricing">
-        <h2 class="section-title">Choose Your Plan</h2>
-        <div class="pricing-container">
-            <!-- Plan 1: 1 Animated Memory -->
-            <div class="pricing-card-wrapper">
-                <p class="pricing-card-subtitle-above">
-                    <img src="/media/info.svg" alt="Info" class="subtitle-info-icon">
-                    <span>Perfect for a quick moment.</span>
-                </p>
-                <div class="pricing-card">
-                    <div class="pricing-title-row">
-                        <h3 class="pricing-plan-title">1 Animated Memory</h3>
-                        <div class="pricing-badge">50% OFF</div>
-                    </div>
-                <div class="pricing-price">
-                    <span class="price-current">$1.99</span>
-                    <span class="price-original">$3.99</span>
-                </div>
-                <p class="pricing-note">One-time purchase. No hidden fees.</p>
-                <button class="pricing-button" data-price-id="price_1SZZGlAmKe4LySE5GTS2pK0y" data-plan="1">
-                    <span>Get Started</span>
-                </button>
-                <ul class="pricing-features">
-                    <li>
-                        <img src="/media/checkmark.svg" alt="Checkmark" class="feature-icon">
-                        <span>Upload 1 photo</span>
-                    </li>
-                    <li>
-                        <img src="/media/checkmark.svg" alt="Checkmark" class="feature-icon">
-                        <span>3–5s lifelike animation</span>
-                    </li>
-                    <li>
-                        <img src="/media/checkmark.svg" alt="Checkmark" class="feature-icon">
-                        <span>HD quality</span>
-                    </li>
-                    <li>
-                        <img src="/media/checkmark.svg" alt="Checkmark" class="feature-icon">
-                        <span>Instant download</span>
-                    </li>
-                    <li>
-                        <img src="/media/checkmark.svg" alt="Checkmark" class="feature-icon">
-                        <span>Fast processing</span>
-                    </li>
-                    <li>
-                        <img src="/media/checkmark.svg" alt="Checkmark" class="feature-icon">
-                        <span>Keep forever</span>
-                    </li>
-                    <li>
-                        <img src="/media/checkmark.svg" alt="Checkmark" class="feature-icon">
-                        <span>$1.99 per video</span>
-                    </li>
-                </ul>
-                </div>
-            </div>
+    <section class="pricing-hero">
+        <h1 class="pricing-main-title">Remove Watermark & Get More Videos</h1>
+        <p class="pricing-main-subtitle">Loved your free video? Get the full experience without watermarks.</p>
+    </section>
 
-            <!-- Plan 2: 5 Animated Memories -->
-            <div class="pricing-card-wrapper">
-                <p class="pricing-card-subtitle-above">
-                    <img src="/media/info.svg" alt="Info" class="subtitle-info-icon">
-                    <span>Your best family moments.</span>
-                </p>
-                <div class="pricing-card">
-                    <div class="pricing-title-row">
-                        <h3 class="pricing-plan-title">5 Animated Memories</h3>
-                        <div class="pricing-badge">50% OFF</div>
+    <section class="pricing-cards-section">
+        <div class="pricing-cards-container">
+            <!-- Plan 1: 1 Video - THE ANCHOR -->
+            <div class="pricing-card pricing-card-basic">
+                <div class="pricing-card-inner">
+                    <h3 class="pricing-card-title">Starter</h3>
+                    <div class="pricing-card-price">
+                        <span class="price-amount">$1.99</span>
                     </div>
-                <div class="pricing-price">
-                    <span class="price-current">$7.99</span>
-                    <span class="price-original">$15.99</span>
-                </div>
-                <p class="pricing-note">One-time purchase. No hidden fees.</p>
-                <button class="pricing-button" data-price-id="price_1SZZHHAmKe4LySE5EHneLKqF" data-plan="5">
-                    <span>Get Started</span>
-                </button>
-                <ul class="pricing-features">
-                    <li>
-                        <img src="/media/checkmark.svg" alt="Checkmark" class="feature-icon">
-                        <span>Upload 5 photos</span>
-                    </li>
-                    <li>
-                        <img src="/media/checkmark.svg" alt="Checkmark" class="feature-icon">
-                        <span>3–5s animation for each</span>
-                    </li>
-                    <li>
-                        <img src="/media/checkmark.svg" alt="Checkmark" class="feature-icon">
-                        <span>HD quality</span>
-                    </li>
-                    <li>
-                        <img src="/media/checkmark.svg" alt="Checkmark" class="feature-icon">
-                        <span>Download all clips</span>
-                    </li>
-                    <li>
-                        <img src="/media/checkmark.svg" alt="Checkmark" class="feature-icon">
-                        <span>Fast processing</span>
-                    </li>
-                    <li>
-                        <img src="/media/checkmark.svg" alt="Checkmark" class="feature-icon">
-                        <span>Keep forever</span>
-                    </li>
-                    <li>
-                        <img src="/media/checkmark.svg" alt="Checkmark" class="feature-icon">
-                        <span>$1.60 per video</span>
-                    </li>
-                </ul>
-                </div>
-            </div>
-
-            <!-- Plan 3: 10 Animated Memories -->
-            <div class="pricing-card-wrapper">
-                <p class="pricing-card-subtitle-above">
-                    <img src="/media/info.svg" alt="Info" class="subtitle-info-icon">
-                    <span>Perfect for a surprise to your whole family.</span>
-                </p>
-                <div class="pricing-card pricing-card-featured">
-                    <div class="pricing-badge-featured">MOST POPULAR</div>
-                    <div class="pricing-content-white">
-                        <div class="pricing-title-row">
-                            <h3 class="pricing-plan-title">10 Animated Memories</h3>
-                            <div class="pricing-badge pricing-badge-unlimited">50% OFF</div>
-                        </div>
-                    <div class="pricing-price">
-                        <span class="price-current">$12.99</span>
-                        <span class="price-original">$25.99</span>
-                    </div>
-                    <p class="pricing-note">One-time purchase. No hidden fees.</p>
-                    <button class="pricing-button pricing-button-featured" data-price-id="price_1SZZHdAmKe4LySE5GIu25s3i" data-plan="10">
-                        <span>Get Started</span>
+                    <p class="pricing-card-per">$1.99 per video</p>
+                    <p class="pricing-card-videos">1 Memory Video</p>
+                    <button class="pricing-card-btn" data-price-id="price_1SZZGlAmKe4LySE5GTS2pK0y" data-plan="1">
+                        Get Started
                     </button>
-                    <ul class="pricing-features">
-                        <li>
-                            <img src="/media/checkmark.svg" alt="Checkmark" class="feature-icon">
-                            <span>Upload 10 photos</span>
-                        </li>
-                        <li>
-                            <img src="/media/checkmark.svg" alt="Checkmark" class="feature-icon">
-                            <span>3–5s animation for each</span>
-                        </li>
-                        <li>
-                            <img src="/media/checkmark.svg" alt="Checkmark" class="feature-icon">
-                            <span>HD quality</span>
-                        </li>
-                        <li>
-                            <img src="/media/checkmark.svg" alt="Checkmark" class="feature-icon">
-                            <span>Download all clips</span>
-                        </li>
-                        <li>
-                            <img src="/media/checkmark.svg" alt="Checkmark" class="feature-icon">
-                            <span>Fast processing</span>
-                        </li>
-                        <li>
-                            <img src="/media/checkmark.svg" alt="Checkmark" class="feature-icon">
-                            <span>Keep forever</span>
-                        </li>
-                        <li>
-                            <img src="/media/checkmark.svg" alt="Checkmark" class="feature-icon">
-                            <span>$1.29 per video</span>
-                        </li>
-                    </ul>
+                    <p class="pricing-card-note">No watermark</p>
                 </div>
             </div>
-        </div>
-        </div>
-        <p class="pricing-privacy-bottom">Photos are not stored permanently. Your privacy is our priority.</p>
-        
-        <!-- Trust Badges -->
-        <div class="pricing-trust">
-            <div class="trust-item">
-                <img src="/media/guarantee.svg" alt="Guarantee" class="trust-icon">
-                <span>30-Day money back guarantee</span>
-            </div>
-            <div class="trust-item">
-                <img src="/media/secure.svg" alt="Secure" class="trust-icon">
-                <span>Guaranteed safe checkout</span>
-            </div>
-            <img src="/media/payments.png" alt="Payment methods" class="payments-image">
-        </div>
-    </section>
 
-    <!-- Reviews Section -->
-    <section class="reviews-section">
-        <h2 class="section-title">Thousands of verified <span class="positive-reviews-bold">positive reviews!</span></h2>
-        <div class="reviews-scroll-container">
-            <div class="reviews-grid">
-                <div class="review-card">
-                    <h4 class="review-title">"By far best and easiest gift"</h4>
-                    <p class="review-text">"I turned ten old photos into a short video for my mom, and it made her cry in the sweetest way."</p>
-                    <div class="review-author">
-                        <img src="/media/review-profiles/man1.png" alt="Reviewer" class="author-avatar-img">
-                        <div class="author-info">
-                            <p class="author-name">Martin Stewart</p>
-                            <div class="author-stars">
-                                <img src="/media/5stars.svg" alt="5 stars">
-                            </div>
-                        </div>
+            <!-- Plan 2: 5 Videos - THE TARGET (BEST VALUE - push this!) -->
+            <div class="pricing-card pricing-card-featured">
+                <div class="pricing-card-badge">BEST VALUE</div>
+                <div class="pricing-card-savings">SAVE 20%</div>
+                <div class="pricing-card-inner">
+                    <h3 class="pricing-card-title">Family Pack</h3>
+                    <div class="pricing-card-price">
+                        <span class="price-amount">$7.99</span>
                     </div>
-                </div>
-                <div class="review-card">
-                    <h4 class="review-title">"Absolutely magical experience"</h4>
-                    <p class="review-text">"My grandmother was speechless when she saw her old wedding photos come to life. This service is incredible!"</p>
-                    <div class="review-author">
-                        <img src="/media/review-profiles/girl1.png" alt="Reviewer" class="author-avatar-img">
-                        <div class="author-info">
-                            <p class="author-name">Sarah Johnson</p>
-                            <div class="author-stars">
-                                <img src="/media/5stars.svg" alt="5 stars">
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="review-card">
-                    <h4 class="review-title">"Perfect gift for my parents"</h4>
-                    <p class="review-text">"Created a beautiful video from their honeymoon photos. They couldn't believe how realistic it looked!"</p>
-                    <div class="review-author">
-                        <img src="/media/review-profiles/man2.png" alt="Reviewer" class="author-avatar-img">
-                        <div class="author-info">
-                            <p class="author-name">David Chen</p>
-                            <div class="author-stars">
-                                <img src="/media/5stars.svg" alt="5 stars">
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="review-card">
-                    <h4 class="review-title">"Brought tears to everyone's eyes"</h4>
-                    <p class="review-text">"Used this for a family reunion video. Everyone was amazed at how the old photos moved so naturally."</p>
-                    <div class="review-author">
-                        <img src="/media/review-profiles/girl2.png" alt="Reviewer" class="author-avatar-img">
-                        <div class="author-info">
-                            <p class="author-name">Emily Rodriguez</p>
-                            <div class="author-stars">
-                                <img src="/media/5stars.svg" alt="5 stars">
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="review-card">
-                    <h4 class="review-title">"Worth every penny"</h4>
-                    <p class="review-text">"The quality is outstanding. My family thought I hired a professional videographer. Highly recommend!"</p>
-                    <div class="review-author">
-                        <img src="/media/review-profiles/man3.png" alt="Reviewer" class="author-avatar-img">
-                        <div class="author-info">
-                            <p class="author-name">James Wilson</p>
-                            <div class="author-stars">
-                                <img src="/media/5stars.svg" alt="5 stars">
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="review-card">
-                    <h4 class="review-title">"Made my mom's birthday special"</h4>
-                    <p class="review-text">"Created a video from her childhood photos. She watched it three times and cried happy tears each time."</p>
-                    <div class="review-author">
-                        <img src="/media/review-profiles/girl3.png" alt="Reviewer" class="author-avatar-img">
-                        <div class="author-info">
-                            <p class="author-name">Lisa Anderson</p>
-                            <div class="author-stars">
-                                <img src="/media/5stars.svg" alt="5 stars">
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="review-card">
-                    <h4 class="review-title">"Incredible technology"</h4>
-                    <p class="review-text">"I'm amazed at how lifelike the animations are. My grandfather's photo looks like he's actually moving!"</p>
-                    <div class="review-author">
-                        <img src="/media/review-profiles/man4.png" alt="Reviewer" class="author-avatar-img">
-                        <div class="author-info">
-                            <p class="author-name">Michael Brown</p>
-                            <div class="author-stars">
-                                <img src="/media/5stars.svg" alt="5 stars">
-                            </div>
-                        </div>
-                    </div>
+                    <p class="pricing-card-per">Only $1.60 per video</p>
+                    <p class="pricing-card-videos">5 Memory Videos</p>
+                    <button class="pricing-card-btn pricing-card-btn-featured" data-price-id="price_1SZZHHAmKe4LySE5EHneLKqF" data-plan="5">
+                        Get Best Value →
+                    </button>
+                    <p class="pricing-card-note">No watermark · Most popular</p>
                 </div>
             </div>
-        </div>
-        <div class="reviews-logos">
-            <img src="/media/googlereviews.png" alt="Google Reviews" class="review-logo">
-            <img src="/media/trustpilotreviews.png" alt="Trustpilot Reviews" class="review-logo">
-        </div>
-    </section>
 
-    <!-- FAQ Section -->
-    <section class="faq-section" id="help">
-        <h2 class="section-title">Frequently Asked Questions</h2>
-        <div class="faq-container">
-            <div class="faq-item">
-                <div class="faq-question">
-                    <h3>What does Momently.photos do?</h3>
-                    <button class="faq-toggle">+</button>
-                </div>
-                <div class="faq-answer">
-                    <p>Momently.photos turns your old family photos into short 3–5 second "living" clips and then combines them into a single, smooth, emotional memory video.<br><br>No deepfakes, no face-swapping — just gentle motion and beautiful transitions.</p>
-                </div>
-            </div>
-            <div class="faq-item">
-                <div class="faq-question">
-                    <h3>How do I create a memory video?</h3>
-                    <button class="faq-toggle">+</button>
-                </div>
-                <div class="faq-answer">
-                    <p>It's simple:<br><br>Upload up to 10 photos.<br>Arrange them in the order you want.<br>Pick a soundtrack.<br>Click Generate.<br><br>Within a few minutes, your video will be ready to download.</p>
-                </div>
-            </div>
-            <div class="faq-item">
-                <div class="faq-question">
-                    <h3>How long does it take to generate a video?</h3>
-                    <button class="faq-toggle">+</button>
-                </div>
-                <div class="faq-answer">
-                    <p>Most videos take 2–5 minutes, depending on traffic.<br><br>Larger uploads or peak hours may take a little longer.<br><br>You'll see live progress as your video is being created.</p>
-                </div>
-            </div>
-            <div class="faq-item">
-                <div class="faq-question">
-                    <h3>Do you store my photos?</h3>
-                    <button class="faq-toggle">+</button>
-                </div>
-                <div class="faq-answer">
-                    <p>No. Your photos are only used to create your video and are removed automatically afterward.<br><br>Your privacy is extremely important to us.</p>
-                </div>
-            </div>
-            <div class="faq-item">
-                <div class="faq-question">
-                    <h3>Can I upload more than 10 photos?</h3>
-                    <button class="faq-toggle">+</button>
-                </div>
-                <div class="faq-answer">
-                    <p>With a one-time purchase, you can upload up to 10.<br><br>With an Unlimited plan, you can upload as many photos and create as many videos as you like.</p>
-                </div>
-            </div>
-            <div class="faq-item">
-                <div class="faq-question">
-                    <h3>What file formats do you support?</h3>
-                    <button class="faq-toggle">+</button>
-                </div>
-                <div class="faq-answer">
-                    <p>You can upload:<br><br>JPG / JPEG<br>PNG<br>HEIC (iPhone format)<br><br>Videos are exported in MP4 format for universal compatibility.</p>
-                </div>
-            </div>
-            <div class="faq-item">
-                <div class="faq-question">
-                    <h3>Is this safe for kids and families?</h3>
-                    <button class="faq-toggle">+</button>
-                </div>
-                <div class="faq-answer">
-                    <p>Yes — Momently.photos does not create fake faces or deepfake expressions.<br><br>We only use gentle motion and transitions.<br><br>It's designed to be family-friendly and respectful.</p>
+            <!-- Plan 3: 10 Videos - THE PREMIUM -->
+            <div class="pricing-card pricing-card-premium">
+                <div class="pricing-card-inner">
+                    <h3 class="pricing-card-title">Premium</h3>
+                    <div class="pricing-card-price">
+                        <span class="price-amount">$12.99</span>
+                    </div>
+                    <p class="pricing-card-per">$1.30 per video</p>
+                    <p class="pricing-card-videos">10 Memory Videos</p>
+                    <button class="pricing-card-btn" data-price-id="price_1SZZHdAmKe4LySE5GIu25s3i" data-plan="10">
+                        Get Premium
+                    </button>
+                    <p class="pricing-card-note">No watermark · Best for families</p>
                 </div>
             </div>
         </div>
-    </section>
 
-    <!-- Final CTA Section -->
-    <section class="final-cta">
-        <h2 class="section-title">Bring Their Memories Back to Life.</h2>
-        <p class="cta-description">Turn 10 old photos into a living, breathing 30-second memory.</p>
-        <div class="final-cta-button-wrapper">
-            <button class="btn-primary-large">
-                <span>Upload single or multiple images</span>
-                <img src="/media/upload.svg" alt="Upload icon" class="upload-icon">
-            </button>
-            <p class="privacy-text">Your photos stay private — they're deleted after the video is created</p>
+        <!-- Value comparison -->
+        <div class="pricing-comparison">
+            <p class="comparison-text">
+                <span class="comparison-highlight">Why 5 videos?</span> 
+                Most customers create videos for multiple family members. At $5/video, you save 50% compared to buying individually.
+            </p>
+        </div>
+
+        <!-- Trust signals -->
+        <div class="pricing-trust-section">
+            <div class="trust-badges">
+                <div class="trust-badge">
+                    <img src="/media/secure.svg" alt="Secure">
+                    <span>Secure Payment</span>
+                </div>
+                <div class="trust-badge">
+                    <img src="/media/guarantee.svg" alt="Guarantee">
+                    <span>100% Satisfaction</span>
+                </div>
+            </div>
+            <p class="trust-subtext">One-time purchase · No subscription · Keep forever</p>
         </div>
     </section>
 
@@ -433,16 +133,12 @@
     <footer class="footer">
         <p class="footer-copyright">All rights reserved momently.photos 2025</p>
         <div class="footer-links">
-            <a href="/terms" class="footer-link">terms of services</a>
-            <a href="/privacy" class="footer-link">Privacy policy</a>
+            <a href="/terms" class="footer-link">Terms of Service</a>
+            <a href="/privacy" class="footer-link">Privacy Policy</a>
         </div>
     </footer>
 
     <script src="https://js.stripe.com/v3/"></script>
-    <script src="/js/countdown.js"></script>
-    <script src="/js/exit-intent.js"></script>
     <script src="/js/stripe-checkout.js"></script>
-    <script src="/js/script.js"></script>
 </body>
 </html>
-

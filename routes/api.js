@@ -19,6 +19,7 @@ if (!stripe) {
 const runpodService = require('../services/runpodService');
 const userStorage = require('../services/userStorage');
 const emailService = require('../services/emailService');
+const videoService = require('../services/videoService');
 
 // Initialize Supabase client
 let supabase = null;
@@ -46,14 +47,15 @@ const upload = multer({
         fileSize: 4 * 1024 * 1024 // 4MB limit (matching frontend validation)
     },
     fileFilter: (req, file, cb) => {
-        const allowedTypes = /jpeg|jpg|png|heic/;
+        const allowedTypes = /jpeg|jpg|png|heic|webp|gif/;
+        const allowedMimes = /jpeg|jpg|png|heic|webp|gif|image\//;
         const extname = allowedTypes.test(path.extname(file.originalname).toLowerCase());
-        const mimetype = allowedTypes.test(file.mimetype);
+        const mimetype = allowedMimes.test(file.mimetype);
 
-        if (extname && mimetype) {
+        if (extname || mimetype) {
             return cb(null, true);
         } else {
-            cb(new Error('Only image files are allowed (jpeg, jpg, png, heic)'));
+            cb(new Error('Only image files are allowed (jpeg, jpg, png, heic, webp, gif)'));
         }
     }
 });
@@ -157,12 +159,13 @@ router.post('/upload', (req, res, next) => {
  * Generate video from uploaded photos
  */
 router.post('/generate', async (req, res) => {
-    const { jobId, videoType, soundtrack, paymentSessionId, customerEmail } = req.body;
+    const { jobId, videoType, soundtrack, paymentSessionId, customerEmail, isFreeGeneration } = req.body;
 
     console.log(`\n🎬 [API] Video generation request received`);
     console.log(`   Job ID: ${jobId}`);
     console.log(`   Video Type: ${videoType || 'combined'}`);
     console.log(`   Soundtrack: ${soundtrack || 'none'}`);
+    console.log(`   Free Generation: ${isFreeGeneration ? 'YES (watermark will be added)' : 'NO'}`);
 
     if (!jobId) {
         return res.status(400).json({ error: 'Job ID is required' });
@@ -178,6 +181,7 @@ router.post('/generate', async (req, res) => {
     job.status = 'processing';
     job.videoType = videoType || 'combined';
     job.soundtrack = soundtrack;
+    job.isFreeGeneration = isFreeGeneration || false; // Track if this is a free generation
     if (paymentSessionId) {
         job.paymentSessionId = paymentSessionId;
         job.customerEmail = customerEmail;
@@ -199,7 +203,8 @@ router.post('/generate', async (req, res) => {
     res.json({
         jobId: jobId,
         status: 'processing',
-        message: 'Video generation started'
+        message: 'Video generation started',
+        isFreeGeneration: job.isFreeGeneration
     });
 });
 
@@ -220,6 +225,8 @@ router.get('/status/:jobId', (req, res) => {
         status: job.status,
         progress: job.progress || 0,
         videoUrl: job.videoUrl || null, // Base64 data URL for preview and download
+        hasWatermark: job.hasWatermark || false,
+        isFreeGeneration: job.isFreeGeneration || false,
         error: job.error || null
     });
 });
@@ -398,10 +405,24 @@ async function processVideoGeneration(jobId, job) {
         
         // Use the first video base64 for preview and download
         if (job.videoBase64s && job.videoBase64s.length > 0) {
+            let videoBase64 = job.videoBase64s[0];
+            
+            // Add watermark for free generations
+            if (job.isFreeGeneration) {
+                console.log(`🎨 Adding watermark for free generation...`);
+                try {
+                    videoBase64 = await videoService.addWatermark(videoBase64, 'momently.photos');
+                    console.log(`✅ Watermark added successfully`);
+                } catch (watermarkError) {
+                    console.error(`⚠️ Failed to add watermark, using original video:`, watermarkError.message);
+                    // Continue with original video if watermark fails
+                }
+            }
+            
             // Store base64 video as data URL for easy use
-            const videoBase64 = job.videoBase64s[0];
             job.videoBase64 = videoBase64;
             job.videoUrl = `data:video/mp4;base64,${videoBase64}`; // Data URL for preview/download
+            job.hasWatermark = job.isFreeGeneration; // Track if video has watermark
             
             // Save video to user storage if we have payment session info
             if (job.paymentSessionId) {

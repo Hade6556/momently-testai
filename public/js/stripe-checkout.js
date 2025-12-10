@@ -14,8 +14,8 @@ document.addEventListener('DOMContentLoaded', async function() {
     } catch (error) {
         console.error('Error loading Stripe config:', error);
     }
-    // Handle all pricing buttons
-    const pricingButtons = document.querySelectorAll('.pricing-button');
+    // Handle all pricing buttons (both old and new class names)
+    const pricingButtons = document.querySelectorAll('.pricing-button, .pricing-card-btn');
     
     pricingButtons.forEach(button => {
         button.addEventListener('click', async function(e) {

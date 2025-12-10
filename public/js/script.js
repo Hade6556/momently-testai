@@ -15,13 +15,9 @@ function hasFreeGeneration() {
 function updateFreeGenerationIndicator() {
     const indicator = document.getElementById('free-generation-indicator');
     if (indicator) {
-        if (hasFreeGeneration()) {
-            indicator.textContent = '1 free video generation left';
-            indicator.classList.remove('no-free');
-        } else {
-            indicator.textContent = 'Free generation used - choose a plan to continue';
-            indicator.classList.add('no-free');
-        }
+        // Always show free - videos just have watermark
+        indicator.textContent = '🎁 Create videos free — no credit card required';
+        indicator.classList.remove('no-free');
     }
 }
 
@@ -229,7 +225,7 @@ function showNotification(message, type = 'error') {
 
 // CTA Button File Upload Functionality
 document.addEventListener('DOMContentLoaded', function() {
-    const ctaButtons = document.querySelectorAll('.btn-upload, .btn-primary, .btn-primary-large');
+    const ctaButtons = document.querySelectorAll('.btn-upload, .btn-primary, .btn-primary-large, .nav-cta');
     let fileInput = null;
     
     // Create hidden file input
@@ -245,7 +241,7 @@ document.addEventListener('DOMContentLoaded', function() {
         
         fileInput = document.createElement('input');
         fileInput.type = 'file';
-        fileInput.accept = 'image/jpeg,image/jpg,image/png,image/heic';
+        fileInput.accept = 'image/jpeg,image/jpg,image/png,image/heic,image/webp,image/gif';
         fileInput.multiple = true;
         fileInput.style.display = 'none';
         fileInput.style.position = 'absolute';
@@ -321,14 +317,8 @@ document.addEventListener('DOMContentLoaded', function() {
                             try {
                                 // Store only the first image's data URL
                                 sessionStorage.setItem('firstImageDataUrl', e.target.result);
-                                // Check if free generation is available
-                                if (hasFreeGeneration()) {
-                                    // Redirect to dashboard for free generation
-                                    window.location.href = '/dashboard';
-                                } else {
-                                    // Redirect to pricing page to select a plan
-                                    window.location.href = '/pricing';
-                                }
+                                // Always go to dashboard - free users get watermarked videos
+                                window.location.href = '/dashboard';
                             } catch (error) {
                                 // Handle QuotaExceededError
                                 if (error.name === 'QuotaExceededError' || error.code === 22) {

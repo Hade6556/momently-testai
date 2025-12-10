@@ -1,8 +1,78 @@
 const ffmpeg = require('fluent-ffmpeg');
 const path = require('path');
 const fs = require('fs').promises;
+const os = require('os');
 
 class VideoService {
+    /**
+     * Add watermark to video (for free generations)
+     * @param {Buffer|string} videoInput - Video buffer or base64 string
+     * @param {string} watermarkText - Text to display as watermark
+     * @returns {Promise<string>} - Base64 encoded watermarked video
+     */
+    async addWatermark(videoInput, watermarkText = 'momently.photos') {
+        const tempDir = os.tmpdir();
+        const inputPath = path.join(tempDir, `input-${Date.now()}.mp4`);
+        const outputPath = path.join(tempDir, `watermarked-${Date.now()}.mp4`);
+        
+        try {
+            // Write input video to temp file
+            let videoBuffer;
+            if (typeof videoInput === 'string') {
+                // It's base64
+                videoBuffer = Buffer.from(videoInput, 'base64');
+            } else {
+                videoBuffer = videoInput;
+            }
+            await fs.writeFile(inputPath, videoBuffer);
+            
+            // Add watermark using FFmpeg
+            await new Promise((resolve, reject) => {
+                ffmpeg(inputPath)
+                    .videoFilters([
+                        // Semi-transparent white text in bottom-right corner
+                        {
+                            filter: 'drawtext',
+                            options: {
+                                text: watermarkText,
+                                fontsize: 24,
+                                fontcolor: 'white@0.7',
+                                x: '(w-text_w-20)',
+                                y: '(h-text_h-20)',
+                                shadowcolor: 'black@0.5',
+                                shadowx: 2,
+                                shadowy: 2
+                            }
+                        }
+                    ])
+                    .outputOptions([
+                        '-c:v libx264',
+                        '-preset fast',
+                        '-crf 23',
+                        '-c:a copy'
+                    ])
+                    .output(outputPath)
+                    .on('end', resolve)
+                    .on('error', reject)
+                    .run();
+            });
+            
+            // Read output and convert to base64
+            const watermarkedBuffer = await fs.readFile(outputPath);
+            const watermarkedBase64 = watermarkedBuffer.toString('base64');
+            
+            // Clean up temp files
+            await fs.unlink(inputPath).catch(() => {});
+            await fs.unlink(outputPath).catch(() => {});
+            
+            return watermarkedBase64;
+        } catch (error) {
+            // Clean up temp files on error
+            await fs.unlink(inputPath).catch(() => {});
+            await fs.unlink(outputPath).catch(() => {});
+            throw error;
+        }
+    }
     /**
      * Combine multiple videos with fade transitions
      * @param {string[]} videoPaths - Array of video file paths

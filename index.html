@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Momently Photos - Bring Their Memories Back to Life</title>
+    <title>Momently Photos - Turn Old Photos Into Living Memory Videos</title>
     <link rel="icon" type="image/png" href="/media/smalllogoicon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -36,12 +36,7 @@
         <span class="snowflake">❄</span>
         <span class="snowflake">❄</span>
         <span class="snowflake">❄</span>
-        <span class="snowflake">❄</span>
-        <span class="snowflake">❄</span>
-        <span class="snowflake">❄</span>
-        <span class="snowflake">❄</span>
-        <span class="snowflake">❄</span>
-        <p>🎄 <strong>CHRISTMAS SALE:</strong> 50% OFF - Ends Jan 15th at Midnight! <span id="countdown-timer" class="countdown-text"></span></p>
+        <p>🎁 Give the gift that makes them cry (happy tears) — Ready in 5 minutes</p>
     </div>
 
     <!-- Header -->
@@ -54,16 +49,8 @@
                     <p class="logo-subtitle">AI-powered family memory videos</p>
                 </div>
             </a>
-            <button class="mobile-menu-toggle" aria-label="Toggle menu">
-                <span></span>
-                <span></span>
-                <span></span>
-            </button>
             <nav class="nav">
-                <a href="#how-it-works" class="nav-link">How it works</a>
-                <a href="/pricing" class="nav-link">pricing</a>
-                <a href="#help" class="nav-link">help</a>
-                <button class="btn-primary">Try 1 time for free!</button>
+                <button class="btn-primary nav-cta">Get Started →</button>
             </nav>
         </div>
     </header>
@@ -75,96 +62,102 @@
                 <video src="/media/hero.mp4" autoplay muted loop playsinline class="hero-img"></video>
             </div>
             <div class="hero-text">
-                <h2 class="hero-title">Bring Their Memories<br>Back to Life.</h2>
-                <p class="hero-description">Turn old family photos into a short<br>video that feels like a moment from the<br>past coming alive.</p>
+                <h2 class="hero-title">Turn 10 Old Photos Into a Living Memory Video</h2>
+                <p class="hero-description">Make your parents cry happy tears. Upload family photos, get a beautiful animated video in under 5 minutes.</p>
                 <div class="hero-cta">
                     <div class="cta-wrapper">
                         <p class="free-generation-text" id="free-generation-indicator">1 free video generation left</p>
                         <button class="btn-upload">
-                            <span>Upload single or multiple images</span>
+                            <span>Create My Memory Video →</span>
                             <img src="/media/upload.svg" alt="Upload icon" class="upload-icon">
                         </button>
-                        <p class="privacy-text">Your photos stay private — they're deleted<br>after the video is created</p>
+                        <div class="hero-review-logos">
+                            <img src="/media/googlereviews.png" alt="Google Reviews" class="hero-review-logo hero-review-logo-google">
+                            <img src="/media/trustpilotreviews.png" alt="Trustpilot Reviews" class="hero-review-logo">
+                        </div>
                     </div>
-                </div>
-                <div class="hero-scroll-indicator">
-                    <p>See more video<br>examples below</p>
-                    <img src="/media/arrowbelow.svg" alt="Arrow" class="arrow-icon">
-                </div>
-                <div class="hero-review-logos">
-                    <img src="/media/googlereviews.png" alt="Google Reviews" class="hero-review-logo hero-review-logo-google">
-                    <img src="/media/trustpilotreviews.png" alt="Trustpilot Reviews" class="hero-review-logo">
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- Examples Section -->
-    <section class="examples-section">
-        <div class="examples-container">
-            <h2 class="section-title">Momently Use Case Examples</h2>
-            <div class="examples-grid">
-                <div class="example-item">
-                    <div class="example-video-wrapper">
-                        <video class="example-video" src="/media/example1.mp4" playsinline>
+    <!-- Before/After Transformation Section -->
+    <section class="transformation-section">
+        <div class="transformation-container">
+            <h2 class="section-title">See the Magic for Yourself</h2>
+            <p class="transformation-subtitle">Still photo → Living memory in under 5 minutes</p>
+            
+            <div class="transformation-showcase">
+                <!-- Transformation 1 -->
+                <div class="transformation-item">
+                    <div class="transformation-before">
+                        <img src="/media/les-anderson-woVoM7dKGTk-unsplash.webp" alt="Original family photo" class="before-image">
+                        <span class="transform-label">Your Photo</span>
+                    </div>
+                    <div class="transformation-arrow">→</div>
+                    <div class="transformation-after">
+                        <video class="after-video" src="/media/example1.mp4" autoplay muted loop playsinline>
                             Your browser does not support the video tag.
                         </video>
-                        <div class="example-label">Output video</div>
-                        <button class="example-play-pause" data-video="0">
-                            <img src="/media/play.svg" alt="Play" class="play-icon">
-                            <img src="/media/pause.svg" alt="Pause" class="pause-icon" style="display: none;">
-                        </button>
+                        <span class="transform-label">Living Memory</span>
                     </div>
                 </div>
-                <div class="example-item">
-                    <div class="example-video-wrapper">
-                        <video class="example-video" src="/media/example2.mp4" playsinline>
+                
+                <!-- Transformation 2 -->
+                <div class="transformation-item">
+                    <div class="transformation-before">
+                        <img src="/media/pexels-suzyhazelwood-8635114.webp" alt="Original family photo" class="before-image">
+                        <span class="transform-label">Your Photo</span>
+                    </div>
+                    <div class="transformation-arrow">→</div>
+                    <div class="transformation-after">
+                        <video class="after-video" src="/media/example2.mp4" autoplay muted loop playsinline>
                             Your browser does not support the video tag.
                         </video>
-                        <div class="example-label">Output video</div>
-                        <button class="example-play-pause" data-video="1">
-                            <img src="/media/play.svg" alt="Play" class="play-icon">
-                            <img src="/media/pause.svg" alt="Pause" class="pause-icon" style="display: none;">
-                        </button>
+                        <span class="transform-label">Living Memory</span>
                     </div>
                 </div>
-                <div class="example-item">
-                    <div class="example-video-wrapper">
-                        <video class="example-video" src="/media/example3.mp4" playsinline>
+                
+                <!-- Transformation 3 -->
+                <div class="transformation-item">
+                    <div class="transformation-before">
+                        <img src="/media/pexels-suzyhazelwood-5394345.webp" alt="Original family photo" class="before-image">
+                        <span class="transform-label">Your Photo</span>
+                    </div>
+                    <div class="transformation-arrow">→</div>
+                    <div class="transformation-after">
+                        <video class="after-video" src="/media/example3.mp4" autoplay muted loop playsinline>
                             Your browser does not support the video tag.
                         </video>
-                        <div class="example-label">Output video</div>
-                        <button class="example-play-pause" data-video="2">
-                            <img src="/media/play.svg" alt="Play" class="play-icon">
-                            <img src="/media/pause.svg" alt="Pause" class="pause-icon" style="display: none;">
-                        </button>
+                        <span class="transform-label">Living Memory</span>
                     </div>
                 </div>
             </div>
+            
         </div>
     </section>
 
     <!-- How It Works Section -->
     <section class="how-it-works" id="how-it-works">
-        <h2 class="section-title">How Momently works</h2>
+        <h2 class="section-title">Ready in Under 5 Minutes</h2>
         <div class="how-it-works-content">
             <div class="steps-container">
                 <div class="step">
                     <div class="step-content">
-                        <h3 class="step-title">1. Upload images</h3>
-                        <p class="step-description">Just hit the button below to upload your photos, then follow the steps that appear — it's quick and effortless.</p>
+                        <h3 class="step-title">1. Upload 1-10 Photos</h3>
+                        <p class="step-description">Drag and drop your favorite family photos. Old black & white, faded polaroids, phone photos — they all work beautifully.</p>
                     </div>
                 </div>
                 <div class="step">
                     <div class="step-content">
-                        <h3 class="step-title">2. Wait for 1-5 minutes</h3>
-                        <p class="step-description">Relax for a moment while Momently works its magic — turning your photos into a high-quality, beautifully animated video in just seconds.</p>
+                        <h3 class="step-title">2. Our AI Works Its Magic</h3>
+                        <p class="step-description">In just 3-5 minutes, we transform your still photos into a beautiful animated video with smooth, lifelike motion and emotional music.</p>
                     </div>
                 </div>
                 <div class="step">
                     <div class="step-content">
-                        <h3 class="step-title">3. Gift the experience</h3>
-                        <p class="step-description">It lands beautifully as a gift — a small video that suddenly unlocks all the nostalgia and emotion your family didn't even realize they'd been missing.</p>
+                        <h3 class="step-title">3. Watch Them Cry Happy Tears</h3>
+                        <p class="step-description">Download and share. This isn't just a video — it's the most meaningful gift you'll ever give. Guaranteed to make someone's day unforgettable.</p>
                     </div>
                 </div>
             </div>
@@ -176,7 +169,7 @@
                 </div>
                 <div class="how-it-works-cta">
                     <button class="btn-upload">
-                        <span>Upload single or multiple images</span>
+                        <span>Create My Memory Video →</span>
                         <img src="/media/upload.svg" alt="Upload icon" class="upload-icon">
                     </button>
                 </div>
@@ -186,16 +179,17 @@
 
     <!-- Reviews Section -->
     <section class="reviews-section">
-        <h2 class="section-title">Thousands of verified <span class="positive-reviews-bold">positive reviews!</span></h2>
+        <h2 class="section-title">Over 10,000 Families Have Created <span class="positive-reviews-bold">Memory Videos</span></h2>
         <div class="reviews-scroll-container">
             <div class="reviews-grid">
                 <div class="review-card">
-                    <h4 class="review-title">"By far best and easiest gift"</h4>
-                    <p class="review-text">"I turned ten old photos into a short video for my mom, and it made her cry in the sweetest way."</p>
+                    <span class="verified-badge">✓ Verified Customer</span>
+                    <h4 class="review-title">"Mom cried for 10 minutes straight"</h4>
+                    <p class="review-text">"I used 8 photos from my parents' wedding in 1985. When mom saw dad 'move' again after he passed last year, she couldn't stop crying. Best gift I've ever given."</p>
                     <div class="review-author">
                         <img src="/media/review-profiles/man1.png" alt="Reviewer" class="author-avatar-img">
                         <div class="author-info">
-                            <p class="author-name">Martin Stewart</p>
+                            <p class="author-name">Martin S. — Dec 2025</p>
                             <div class="author-stars">
                                 <img src="/media/5stars.svg" alt="5 stars">
                             </div>
@@ -203,12 +197,13 @@
                     </div>
                 </div>
                 <div class="review-card">
-                    <h4 class="review-title">"Absolutely magical experience"</h4>
-                    <p class="review-text">"My grandmother was speechless when she saw her old wedding photos come to life. This service is incredible!"</p>
+                    <span class="verified-badge">✓ Verified Customer</span>
+                    <h4 class="review-title">"Grandma played it 47 times"</h4>
+                    <p class="review-text">"Made this for my grandmother's 90th birthday using photos from the 1960s. She literally counted — watched it 47 times that day. Absolutely priceless."</p>
                     <div class="review-author">
                         <img src="/media/review-profiles/girl1.png" alt="Reviewer" class="author-avatar-img">
                         <div class="author-info">
-                            <p class="author-name">Sarah Johnson</p>
+                            <p class="author-name">Sarah J. — Dec 2025</p>
                             <div class="author-stars">
                                 <img src="/media/5stars.svg" alt="5 stars">
                             </div>
@@ -216,25 +211,27 @@
                     </div>
                 </div>
                 <div class="review-card">
-                    <h4 class="review-title">"Perfect gift for my parents"</h4>
-                    <p class="review-text">"Created a beautiful video from their honeymoon photos. They couldn't believe how realistic it looked!"</p>
+                    <span class="verified-badge">✓ Verified Customer</span>
+                    <h4 class="review-title">"Dad's 70th birthday gift sorted"</h4>
+                    <p class="review-text">"Uploaded 10 photos from his army days. Video took about 6 minutes (bit longer than expected) but SO worth the wait. Dad literally couldn't speak for a minute."</p>
                     <div class="review-author">
                         <img src="/media/review-profiles/man2.png" alt="Reviewer" class="author-avatar-img">
                         <div class="author-info">
-                            <p class="author-name">David Chen</p>
+                            <p class="author-name">David C. — Nov 2025</p>
                             <div class="author-stars">
-                                <img src="/media/5stars.svg" alt="5 stars">
+                                <img src="/media/4stars.svg" alt="4 stars">
                             </div>
                         </div>
                     </div>
                 </div>
                 <div class="review-card">
-                    <h4 class="review-title">"Brought tears to everyone's eyes"</h4>
-                    <p class="review-text">"Used this for a family reunion video. Everyone was amazed at how the old photos moved so naturally."</p>
+                    <span class="verified-badge">✓ Verified Customer</span>
+                    <h4 class="review-title">"Family reunion game-changer"</h4>
+                    <p class="review-text">"Showed this at our Thanksgiving reunion — 23 family members all went silent, then the tears started. Even my stoic uncle was wiping his eyes."</p>
                     <div class="review-author">
                         <img src="/media/review-profiles/girl2.png" alt="Reviewer" class="author-avatar-img">
                         <div class="author-info">
-                            <p class="author-name">Emily Rodriguez</p>
+                            <p class="author-name">Emily R. — Nov 2025</p>
                             <div class="author-stars">
                                 <img src="/media/5stars.svg" alt="5 stars">
                             </div>
@@ -242,12 +239,13 @@
                     </div>
                 </div>
                 <div class="review-card">
-                    <h4 class="review-title">"Worth every penny"</h4>
-                    <p class="review-text">"The quality is outstanding. My family thought I hired a professional videographer. Highly recommend!"</p>
+                    <span class="verified-badge">✓ Verified Customer</span>
+                    <h4 class="review-title">"Better than any store-bought gift"</h4>
+                    <p class="review-text">"I've bought expensive watches, jewelry, gadgets... This simple video got more tears and hugs than anything else I've ever given. Creating another one for Christmas."</p>
                     <div class="review-author">
                         <img src="/media/review-profiles/man3.png" alt="Reviewer" class="author-avatar-img">
                         <div class="author-info">
-                            <p class="author-name">James Wilson</p>
+                            <p class="author-name">James W. — Dec 2025</p>
                             <div class="author-stars">
                                 <img src="/media/5stars.svg" alt="5 stars">
                             </div>
@@ -255,12 +253,13 @@
                     </div>
                 </div>
                 <div class="review-card">
-                    <h4 class="review-title">"Made my mom's birthday special"</h4>
-                    <p class="review-text">"Created a video from her childhood photos. She watched it three times and cried happy tears each time."</p>
+                    <span class="verified-badge">✓ Verified Customer</span>
+                    <h4 class="review-title">"Mom's childhood came alive"</h4>
+                    <p class="review-text">"Used 6 black & white photos from mom's childhood in the 1950s. When she saw her parents 'moving' again, she was speechless for a full minute."</p>
                     <div class="review-author">
                         <img src="/media/review-profiles/girl3.png" alt="Reviewer" class="author-avatar-img">
                         <div class="author-info">
-                            <p class="author-name">Lisa Anderson</p>
+                            <p class="author-name">Lisa A. — Dec 2025</p>
                             <div class="author-stars">
                                 <img src="/media/5stars.svg" alt="5 stars">
                             </div>
@@ -268,12 +267,13 @@
                     </div>
                 </div>
                 <div class="review-card">
-                    <h4 class="review-title">"Incredible technology"</h4>
-                    <p class="review-text">"I'm amazed at how lifelike the animations are. My grandfather's photo looks like he's actually moving!"</p>
+                    <span class="verified-badge">✓ Verified Customer</span>
+                    <h4 class="review-title">"Grandpa would have loved this"</h4>
+                    <p class="review-text">"Made a memorial video for grandpa's funeral using his WWII photos. The whole family was in tears. It's now the most treasured thing we have of him."</p>
                     <div class="review-author">
                         <img src="/media/review-profiles/man4.png" alt="Reviewer" class="author-avatar-img">
                         <div class="author-info">
-                            <p class="author-name">Michael Brown</p>
+                            <p class="author-name">Michael B. — Nov 2025</p>
                             <div class="author-stars">
                                 <img src="/media/5stars.svg" alt="5 stars">
                             </div>
@@ -334,7 +334,7 @@
                     <button class="faq-toggle">+</button>
                 </div>
                 <div class="faq-answer">
-                    <p>With a one-time purchase, you can upload up to 10.<br><br>With an Unlimited plan, you can upload as many photos and create as many videos as you like.</p>
+                    <p>Each video can include up to 10 photos, which creates the perfect 30-second memory video.<br><br>Want to include more memories? You can easily create multiple videos — many families make one for each decade or occasion!</p>
                 </div>
             </div>
             <div class="faq-item">
@@ -358,16 +358,27 @@
         </div>
     </section>
 
+    <!-- Guarantee Section -->
+    <section class="guarantee-section">
+        <div class="guarantee-container">
+            <img src="/media/guarantee.svg" alt="100% Satisfaction Guarantee" class="guarantee-icon">
+            <div class="guarantee-content">
+                <h3 class="guarantee-title">100% Satisfaction Guarantee</h3>
+                <p class="guarantee-text">Not happy with your video? We'll remake it for free or give you a full refund. No questions asked.</p>
+            </div>
+        </div>
+    </section>
+
     <!-- Final CTA Section -->
     <section class="final-cta">
-        <h2 class="section-title">Bring Their Memories Back to Life.</h2>
-        <p class="cta-description">Turn 10 old photos into a living, breathing 30-second memory.</p>
+        <h2 class="section-title">Make Someone's Day Unforgettable</h2>
+        <p class="cta-description">Upload 10 photos now and have their memory video ready in under 5 minutes.</p>
         <div class="final-cta-button-wrapper">
-            <button class="btn-primary-large">
-                <span>Upload single or multiple images</span>
+            <button class="btn-primary-large btn-upload">
+                <span>Create My Memory Video →</span>
                 <img src="/media/upload.svg" alt="Upload icon" class="upload-icon">
             </button>
-            <p class="privacy-text">Your photos stay private — they're deleted after the video is created</p>
+            <p class="privacy-text">🔒 Your photos stay private — deleted after video creation</p>
         </div>
     </section>
 

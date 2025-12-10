@@ -8,6 +8,23 @@
         return; // Don't show again
     }
     
+    // Get the same end time as the main countdown
+    function getEndTime() {
+        const storedEndTime = localStorage.getItem('flashSaleEndTime');
+        const now = new Date().getTime();
+        
+        if (storedEndTime) {
+            const endTime = parseInt(storedEndTime);
+            if (endTime > now) {
+                return endTime;
+            }
+        }
+        
+        const newEndTime = now + (48 * 60 * 60 * 1000);
+        localStorage.setItem('flashSaleEndTime', newEndTime.toString());
+        return newEndTime;
+    }
+    
     function showExitIntentPopup() {
         if (exitIntentShown) return;
         exitIntentShown = true;
@@ -20,15 +37,15 @@
             <div class="exit-intent-popup">
                 <button class="exit-intent-close" aria-label="Close">×</button>
                 <div class="exit-intent-content">
-                    <h2>🎄 Wait! Don't Miss Out!</h2>
-                    <p class="exit-intent-subtitle">Get <strong>50% OFF</strong> your first video</p>
-                    <p class="exit-intent-text">This Christmas sale ends in:</p>
+                    <h2>🎁 Wait! Don't Leave Yet</h2>
+                    <p class="exit-intent-subtitle">Make someone cry happy tears today</p>
+                    <p class="exit-intent-text">Your special offer expires in:</p>
                     <div class="exit-intent-countdown" id="exit-countdown">Loading...</div>
-                    <p class="exit-intent-cta">Create the perfect gift for your family today!</p>
-                    <a href="/pricing" class="exit-intent-button">
-                        <span>Claim My 50% Discount</span>
-                    </a>
-                    <p class="exit-intent-small">No credit card required to see pricing</p>
+                    <p class="exit-intent-cta">Join 12,847 families who've created memory videos</p>
+                    <button class="exit-intent-button btn-upload">
+                        Create My Video Now →
+                    </button>
+                    <p class="exit-intent-small">✓ First video included • ✓ No credit card required</p>
                 </div>
             </div>
         `;
@@ -48,10 +65,16 @@
             }
         });
         
+        // Escape key to close
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                overlay.remove();
+            }
+        });
+        
         // Update countdown in popup
         function updateExitCountdown() {
-            // Using UTC to avoid timezone issues
-            const endDate = new Date(Date.UTC(2026, 0, 15, 23, 59, 59)).getTime();
+            const endDate = getEndTime();
             const now = new Date().getTime();
             const distance = endDate - now;
             const countdownEl = document.getElementById('exit-countdown');
@@ -59,31 +82,31 @@
             if (!countdownEl) return;
             
             if (distance > 0) {
-                const days = Math.floor(distance / (1000 * 60 * 60 * 24));
-                const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const hours = Math.floor(distance / (1000 * 60 * 60));
                 const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((distance % (1000 * 60)) / 1000);
                 
                 countdownEl.innerHTML = `
                     <div class="countdown-item">
-                        <span class="countdown-number">${days}</span>
-                        <span class="countdown-label">Days</span>
-                    </div>
-                    <div class="countdown-item">
-                        <span class="countdown-number">${hours}</span>
+                        <span class="countdown-number">${hours.toString().padStart(2, '0')}</span>
                         <span class="countdown-label">Hours</span>
                     </div>
                     <div class="countdown-item">
-                        <span class="countdown-number">${minutes}</span>
+                        <span class="countdown-number">${minutes.toString().padStart(2, '0')}</span>
                         <span class="countdown-label">Minutes</span>
+                    </div>
+                    <div class="countdown-item">
+                        <span class="countdown-number">${seconds.toString().padStart(2, '0')}</span>
+                        <span class="countdown-label">Seconds</span>
                     </div>
                 `;
             } else {
-                countdownEl.textContent = 'Sale Ended';
+                countdownEl.textContent = 'Offer Expired';
             }
         }
         
         updateExitCountdown();
-        setInterval(updateExitCountdown, 60000);
+        setInterval(updateExitCountdown, 1000);
     }
     
     // Detect exit intent (mouse leaving viewport)
@@ -111,4 +134,3 @@
         });
     }
 })();
-

@@ -1,0 +1,375 @@
+/* Pricing Page Specific Styles */
+
+.pricing-page {
+    background: linear-gradient(180deg, #FDF9F8 0%, #F5F0EE 100%);
+    min-height: 100vh;
+}
+
+/* Hero Section */
+.pricing-hero {
+    text-align: center;
+    padding: 60px 20px 40px;
+    max-width: 700px;
+    margin: 0 auto;
+}
+
+.pricing-main-title {
+    font-size: 42px;
+    font-weight: 700;
+    color: #1a1a1a;
+    margin-bottom: 16px;
+    line-height: 1.2;
+}
+
+.pricing-main-subtitle {
+    font-size: 18px;
+    color: #666;
+    line-height: 1.5;
+}
+
+/* Cards Section */
+.pricing-cards-section {
+    padding: 0 20px 60px;
+    max-width: 1000px;
+    margin: 0 auto;
+}
+
+.pricing-cards-container {
+    display: flex;
+    justify-content: center;
+    align-items: stretch;
+    gap: 24px;
+    margin-bottom: 40px;
+}
+
+/* Base Card Styles */
+.pricing-card {
+    position: relative;
+    border-radius: 20px;
+    overflow: visible;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.pricing-card-inner {
+    padding: 32px 28px;
+    text-align: center;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Plan 1 - Basic (muted, less attractive) */
+.pricing-card-basic {
+    background: #fff;
+    border: 1px solid #e0e0e0;
+    width: 240px;
+    opacity: 0.85;
+}
+
+.pricing-card-basic:hover {
+    opacity: 1;
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+}
+
+.pricing-card-basic .pricing-card-title {
+    font-size: 18px;
+    color: #666;
+}
+
+.pricing-card-basic .price-amount {
+    font-size: 36px;
+    color: #333;
+}
+
+.pricing-card-basic .pricing-card-per {
+    color: #999;
+    font-size: 13px;
+}
+
+.pricing-card-basic .pricing-card-btn {
+    background: #f5f5f5;
+    color: #333;
+    border: 1px solid #ddd;
+}
+
+.pricing-card-basic .pricing-card-btn:hover {
+    background: #eee;
+}
+
+/* Plan 2 - Featured (THE STAR - make it pop!) */
+.pricing-card-featured {
+    background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+    width: 280px;
+    transform: scale(1.08);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    z-index: 10;
+}
+
+.pricing-card-featured:hover {
+    transform: scale(1.1);
+    box-shadow: 0 25px 70px rgba(0,0,0,0.35);
+}
+
+.pricing-card-badge {
+    position: absolute;
+    top: -14px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: linear-gradient(135deg, #FFD700, #FFA500);
+    color: #1a1a1a;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 20px;
+    border-radius: 20px;
+    letter-spacing: 0.5px;
+    box-shadow: 0 4px 12px rgba(255, 165, 0, 0.4);
+}
+
+.pricing-card-savings {
+    position: absolute;
+    top: -14px;
+    right: -10px;
+    background: #e53935;
+    color: white;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 4px;
+    transform: rotate(12deg);
+    box-shadow: 0 2px 8px rgba(229, 57, 53, 0.4);
+}
+
+.pricing-card-featured .pricing-card-title {
+    font-size: 22px;
+    color: #FFD700;
+    margin-bottom: 8px;
+}
+
+.pricing-card-featured .price-amount {
+    font-size: 52px;
+    color: #fff;
+    font-weight: 700;
+}
+
+.pricing-card-featured .pricing-card-per {
+    color: #4CAF50;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.pricing-card-featured .pricing-card-videos {
+    color: #fff;
+}
+
+.pricing-card-featured .pricing-card-btn-featured {
+    background: linear-gradient(135deg, #FFD700, #FFA500);
+    color: #1a1a1a;
+    font-weight: 700;
+    font-size: 16px;
+    padding: 16px 32px;
+    border: none;
+    box-shadow: 0 4px 20px rgba(255, 165, 0, 0.4);
+}
+
+.pricing-card-featured .pricing-card-btn-featured:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 24px rgba(255, 165, 0, 0.5);
+}
+
+.pricing-card-featured .pricing-card-note {
+    color: #aaa;
+}
+
+/* Plan 3 - Premium (decent but not as good value) */
+.pricing-card-premium {
+    background: #fff;
+    border: 1px solid #e0e0e0;
+    width: 240px;
+}
+
+.pricing-card-premium:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+}
+
+.pricing-card-premium .pricing-card-title {
+    font-size: 18px;
+    color: #666;
+}
+
+.pricing-card-premium .price-amount {
+    font-size: 36px;
+    color: #333;
+}
+
+.pricing-card-premium .pricing-card-per {
+    color: #666;
+    font-size: 13px;
+}
+
+.pricing-card-premium .pricing-card-btn {
+    background: #f5f5f5;
+    color: #333;
+    border: 1px solid #ddd;
+}
+
+.pricing-card-premium .pricing-card-btn:hover {
+    background: #eee;
+}
+
+/* Common Card Elements */
+.pricing-card-title {
+    font-weight: 600;
+    margin-bottom: 16px;
+}
+
+.pricing-card-price {
+    margin-bottom: 4px;
+}
+
+.price-amount {
+    font-weight: 700;
+    display: block;
+}
+
+.pricing-card-per {
+    margin-bottom: 8px;
+}
+
+.pricing-card-videos {
+    font-size: 15px;
+    color: #333;
+    margin-bottom: 20px;
+    font-weight: 500;
+}
+
+.pricing-card-btn {
+    width: 100%;
+    padding: 14px 24px;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    margin-bottom: 12px;
+}
+
+.pricing-card-note {
+    font-size: 12px;
+    color: #888;
+    margin-top: auto;
+}
+
+/* Value Comparison */
+.pricing-comparison {
+    text-align: center;
+    padding: 24px;
+    background: rgba(76, 175, 80, 0.08);
+    border-radius: 12px;
+    margin-bottom: 32px;
+    border: 1px solid rgba(76, 175, 80, 0.2);
+}
+
+.comparison-text {
+    font-size: 15px;
+    color: #333;
+    line-height: 1.6;
+}
+
+.comparison-highlight {
+    font-weight: 700;
+    color: #2E7D32;
+}
+
+/* Trust Section */
+.pricing-trust-section {
+    text-align: center;
+}
+
+.trust-badges {
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+    margin-bottom: 16px;
+}
+
+.trust-badge {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    color: #666;
+}
+
+.trust-badge img {
+    width: 20px;
+    height: 20px;
+    opacity: 0.7;
+}
+
+.trust-subtext {
+    font-size: 13px;
+    color: #888;
+}
+
+/* Back button style */
+.btn-secondary {
+    background: transparent;
+    color: #333;
+    border: 1px solid #ddd;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-decoration: none;
+}
+
+.btn-secondary:hover {
+    background: #f5f5f5;
+    border-color: #ccc;
+}
+
+/* Mobile Responsive */
+@media (max-width: 900px) {
+    .pricing-cards-container {
+        flex-direction: column;
+        align-items: center;
+    }
+    
+    .pricing-card {
+        width: 100% !important;
+        max-width: 320px;
+    }
+    
+    .pricing-card-featured {
+        transform: scale(1);
+        order: -1; /* Put featured first on mobile */
+    }
+    
+    .pricing-card-featured:hover {
+        transform: scale(1.02);
+    }
+    
+    .pricing-main-title {
+        font-size: 28px;
+    }
+    
+    .pricing-hero {
+        padding: 40px 20px 30px;
+    }
+}
+
+@media (max-width: 480px) {
+    .trust-badges {
+        flex-direction: column;
+        gap: 16px;
+    }
+    
+    .pricing-card-savings {
+        right: 10px;
+    }
+}
+

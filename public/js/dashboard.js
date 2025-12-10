@@ -177,20 +177,13 @@ document.addEventListener('DOMContentLoaded', function() {
         return !getFreeGenerationUsed();
     }
     
-    // If no plan selected, check for free generation
+    // If no plan selected, allow FREE generation (with watermark)
     if (!planSelected) {
-        if (hasFreeGeneration()) {
-            // User has free generation available - allow access
-            console.log('✅ Free generation available');
-            // Initialize free generation credits
-            sessionStorage.setItem('remainingCredits', '1');
-            sessionStorage.setItem('maxCredits', '1');
-            sessionStorage.setItem('usingFreeGeneration', 'true');
-        } else {
-            // No plan and no free generation - redirect to pricing
-            window.location.href = '/pricing';
-            return; // Exit early
-        }
+        // Always allow free generation - video will have watermark
+        console.log('✅ Free generation mode (video will have watermark)');
+        sessionStorage.setItem('remainingCredits', '999'); // Unlimited free generations
+        sessionStorage.setItem('maxCredits', '999');
+        sessionStorage.setItem('usingFreeGeneration', 'true'); // This adds watermark
     }
     
     // User has selected a plan - proceed with normal dashboard functionality
@@ -505,16 +498,7 @@ document.addEventListener('DOMContentLoaded', function() {
             return;
         }
         
-        // Check remaining credits
-        const remainingCredits = parseInt(sessionStorage.getItem('remainingCredits') || '0', 10);
-        if (remainingCredits <= 0) {
-            alert('You have no remaining video generations. Please purchase a plan to continue.');
-            // Redirect to pricing if no credits
-            window.location.href = '/pricing';
-            return;
-        }
-        
-        // User has credits - proceed with generation
+        // Always allow generation - free users get watermark, paid users don't
         startVideoGeneration();
     });
     
@@ -653,7 +637,8 @@ document.addEventListener('DOMContentLoaded', function() {
                     jobId: currentJobId,
                     videoType: 'single',
                     paymentSessionId: paymentSessionId,
-                    customerEmail: customerEmail
+                    customerEmail: customerEmail,
+                    isFreeGeneration: usingFreeGeneration // Add watermark for free videos
                 })
             });
             
@@ -754,7 +739,16 @@ document.addEventListener('DOMContentLoaded', function() {
                     // Refresh My Videos section
                     showMyVideosSection();
                     
-                    showNotification(`Video generation completed! ${newCredits > 0 ? `${newCredits} generation${newCredits > 1 ? 's' : ''} remaining.` : 'No credits remaining.'}`, 'success');
+                    // Show different message for free vs paid
+                    if (data.hasWatermark || data.isFreeGeneration) {
+                        showNotification('🎉 Your free video is ready! It includes a small watermark. Get more videos without watermark →', 'success');
+                        // Show upgrade prompt after a delay
+                        setTimeout(() => {
+                            showUpgradePrompt();
+                        }, 3000);
+                    } else {
+                        showNotification(`Video generation completed! ${newCredits > 0 ? `${newCredits} generation${newCredits > 1 ? 's' : ''} remaining.` : 'No credits remaining.'}`, 'success');
+                    }
                 } else if (data.status === 'failed') {
                     clearInterval(statusInterval);
                     updateProgressBar(lastProgress, 'failed');
@@ -1105,4 +1099,36 @@ function showVideoPreview(videoUrl, jobId) {
     
     // Load and display video history on page load
     showMyVideosSection();
+    
+    // Show upgrade prompt for free users
+    function showUpgradePrompt() {
+        // Check if prompt already exists
+        if (document.getElementById('upgradePrompt')) return;
+        
+        const prompt = document.createElement('div');
+        prompt.id = 'upgradePrompt';
+        prompt.className = 'upgrade-prompt';
+        prompt.innerHTML = `
+            <div class="upgrade-prompt-content">
+                <button class="upgrade-prompt-close" onclick="this.parentElement.parentElement.remove()">×</button>
+                <h3>❤️ Love your video?</h3>
+                <p>Get more memory videos <strong>without watermark</strong> and save up to 50%!</p>
+                <div class="upgrade-prompt-buttons">
+                    <a href="/pricing" class="upgrade-prompt-btn upgrade-prompt-btn-primary">
+                        Get More Videos →
+                    </a>
+                    <button class="upgrade-prompt-btn upgrade-prompt-btn-secondary" onclick="this.parentElement.parentElement.parentElement.remove()">
+                        Maybe Later
+                    </button>
+                </div>
+            </div>
+        `;
+        
+        document.body.appendChild(prompt);
+        
+        // Animate in
+        setTimeout(() => {
+            prompt.classList.add('show');
+        }, 10);
+    }
 });
